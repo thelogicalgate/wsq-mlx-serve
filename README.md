@@ -6,7 +6,30 @@ WSQ brings 35B MoE models like **Qwen4-35B-A3B** and **Swift-Qwen4-35B-A3B** cle
 
 > **Compatibility:** Built for **`MLX-Serve v26.12.2`** (`macOS arm64`, MLX `0.33.0`, plugin kit pin `mlx=266a9bd01453`). Because MLX-Serve pins plugins to the server's MLX ABI, install the release matching your MLX-Serve version.
 >
-> **Distribution:** Binary-only runtime decoder (`wsq.dylib`, proprietary / patent-pending quantization format). Free to download and run with MLX-Serve. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+> **Important Security Notice (Compiled Binary — Install at Your Own Risk):**
+> `wsq.dylib` is distributed as a **closed-source, precompiled native `arm64` binary** (proprietary / patent-pending quantization format) and is **not** part of the open-source `CommunityServe/plugins` catalog. Native plugins run inside the `mlx-serve` process with your user permissions — **only install and run this binary at your own risk**, and verify its SHA-256 and imports below before loading it. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+
+---
+
+## Security & Local Self-Verification
+
+Before installing `wsq.dylib`, you can independently inspect the binary on your own Mac in seconds:
+
+```bash
+# 1. Verify exact SHA-256 checksum
+shasum -a 256 wsq.dylib
+# Expected: 78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15  wsq.dylib
+
+# 2. Verify linked dynamic libraries (only libSystem.B.dylib)
+otool -L wsq.dylib
+
+# 3. Verify imported symbols (strictly MLX-C math ops + malloc/free; ZERO network, filesystem, env, or exec imports)
+nm -u wsq.dylib
+
+# 4. Verify zero raw ARM64 supervisor syscalls
+otool -tV wsq.dylib | grep -i '\bsvc\b' | wc -l
+# Expected: 0
+```
 
 ---
 
