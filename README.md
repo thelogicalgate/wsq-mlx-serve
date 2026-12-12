@@ -13,7 +13,9 @@ WSQ brings 35B MoE models like **Qwen4-35B-A3B** and **Swift-Qwen4-35B-A3B** cle
 
 ## Security & Local Self-Verification
 
-Before installing `wsq.dylib`, you can independently inspect the binary on your own Mac in seconds:
+- **VirusTotal Scan (`v1.0.0-mlx-serve-26.12.2`):** **`0 / 47` detections** (*"No security vendors flagged this file as malicious"*) — [View VirusTotal Report](https://www.virustotal.com/gui/file/78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15)
+
+Before installing `wsq.dylib`, you can also independently inspect the binary on your own Mac in seconds:
 
 ```bash
 # 1. Verify exact SHA-256 checksum

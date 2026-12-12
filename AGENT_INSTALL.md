@@ -75,7 +75,7 @@ otool -tV /tmp/wsq.dylib | grep -i '\bsvc\b' | wc -l
 Tell the user clearly:
 1. Their detected Mac RAM, free disk space, `MLX-Serve` version, and your recommended model (`thelogicalgate/<Model>-WSQ-T<N>`) and why.
 2. That `wsq.dylib` is a **closed-source, precompiled native `arm64` binary** (install at your own risk; runs in-process with `mlx-serve`), and summarize the local inspection results:
-   - SHA-256 matched `78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15`
+   - SHA-256 matched `78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15` ([VirusTotal `0/47` clean report](https://www.virustotal.com/gui/file/78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15))
    - Links only `/usr/lib/libSystem.B.dylib`
    - Imports strictly MLX-C math ops + `malloc`/`free` (`0` network, filesystem, env, or exec imports; `0` raw `svc` syscalls)
 3. Wait for the user to confirm before running Step 4.
