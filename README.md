@@ -33,6 +33,16 @@ otool -tV wsq.dylib | grep -i '\bsvc\b' | wc -l
 
 ---
 
+## Automated Setup with an AI Coding Agent
+
+Point any AI coding agent (Claude Code, Antigravity, Cursor, Codex, OpenCode, etc.) at this repo with:
+
+> *"Follow `https://github.com/thelogicalgate/wsq-mlx-serve/blob/main/AGENT_INSTALL.md` to check which WSQ tier (`T0`/`T1`/`T2`) fits my Mac best, verify and install `wsq.dylib`, download the model, and smoke-test it."*
+
+The agent instructions live in **[AGENT_INSTALL.md](AGENT_INSTALL.md)** (and **[AGENTS.md](AGENTS.md)**). The agent will inspect your Mac's RAM and `MLX-Serve` version, pick the right tier, verify the SHA-256 and imports of `wsq.dylib`, ask for your confirmation before installing the binary, pull the matching Hugging Face pack, and verify it end-to-end.
+
+---
+
 ## Understanding WSQ Tiers (`T0`, `T1`, `T2` → Bits)
 
 Every WSQ Qwen4 / Swift-Qwen4 pack keeps sensitive layers in high precision (**8-bit `g64`** dense attention, GDN, shared experts, `lm_head`, and native MTP draft head; exact **BF16** embeddings, routers, and norms; **4-bit `g32`** CPU-mmapped `ngram_table.bin`) and compresses the `120` routed MoE expert banks to one of three WSQ tiers:
