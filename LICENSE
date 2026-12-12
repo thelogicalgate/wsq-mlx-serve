@@ -1,0 +1,15 @@
+WSQ Runtime Plugin Binary License
+Copyright (c) 2026 thelogicalgate. All rights reserved.
+
+Permission is granted to download, install, and execute the compiled `wsq.dylib`
+runtime plugin solely for running WSQ-quantized model weights with MLX-Serve on
+Apple Silicon macOS hardware.
+
+No rights are granted to modify, decompile, reverse engineer, extract lookup tables
+or kernel sources from, or create derivative works of this binary, nor to redistribute
+modified copies without prior written permission.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+
+Third-party plugin kit interfaces used at build time remain under their respective
+open-source licenses; see THIRD_PARTY_NOTICES.txt.
