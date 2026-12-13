@@ -26,7 +26,7 @@ MLX_SERVE=$(command -v mlx-serve || echo "/Applications/MLX-Serve.app/Contents/M
 **Preflight rules:**
 - **Architecture:** Must be `arm64` (Apple Silicon macOS). Intel Macs and Linux are not supported by this `macOS arm64` binary.
 - **MLX-Serve version:** This release targets **`MLX-Serve v26.12.2`** (MLX `0.33.0`, plugin kit pin `mlx=266a9bd01453`). If the user has a different version, check [GitHub Releases](https://github.com/thelogicalgate/wsq-mlx-serve/releases) for a matching release — if none matches yet, warn the user before proceeding because MLX-Serve refuses mismatched ABI pins.
-- **Disk space:** Require at least `32 GB` free (`26.5–30.6 GB` per model pack).
+- **Disk space:** Require at least `34 GB` free (`27.4–31.5 GB` per model pack, including full BF16 vision).
 
 ---
 
@@ -37,10 +37,10 @@ Convert `hw.memsize` to GB (`mem_gb = hw.memsize / 1024^3`) and select the recom
 | Mac Unified Memory | Recommended Tier | Bits (`MoE` / `Eff Trunk`) | Disk | Active RAM @ 64K* | PLE Setting |
 | :--- | :--- | :--- | ---: | ---: | :--- |
 | **`< 16 GB`** | *(Do not install)* | — | — | — | Inform user 35B MoE requires at least a 16 GB–24 GB Mac |
-| **`16 GB`** | **`WSQ-T0`** | `2.15b` / `3.13b` | 26.5 GB | `15.4 GiB` *(use `ctx 8K–16K` for headroom)* | CPU PLE (default) |
-| **`24 GB`** | **`WSQ-T1`** *(or `T0` if running heavy apps)* | `2.65b` / `3.59b` | 28.6 GB | `17.4–18.7 GiB` | CPU PLE (default) |
-| **`32 GB` – `36 GB`** | **`WSQ-T2`** | `3.15b` / `4.05b` | 30.6 GB | `19.1–19.5 GiB` | CPU PLE (default) |
-| **`48 GB+`** (`48 / 64 / 96 / 128+ GB`) | **`WSQ-T2`** | `3.15b` / `4.05b` | 30.6 GB | `19.1–19.5 GiB` *(~`31.4 GiB` w/ GPU PLE)* | **Enable GPU PLE** (`--ple-gpu` / Settings → Server → *Keep n-gram table in memory*) |
+| **`16 GB`** | **`WSQ-T0`** | `2.15b` / `3.13b` | 27.4 GB | `15.4 GiB` *(use `ctx 8K–16K` + `--no-vision` for headroom)* | CPU PLE (default) |
+| **`24 GB`** | **`WSQ-T1`** *(or `T0` if running heavy apps)* | `2.65b` / `3.59b` | 29.5 GB | `17.4–18.7 GiB` *(+0.83 w/ Vision)* | CPU PLE (default) |
+| **`32 GB` – `36 GB`** | **`WSQ-T2`** | `3.15b` / `4.05b` | 31.5 GB | `19.1–19.5 GiB` *(+0.83 w/ Vision)* | CPU PLE (default) |
+| **`48 GB+`** (`48 / 64 / 96 / 128+ GB`) | **`WSQ-T2`** | `3.15b` / `4.05b` | 31.5 GB | `19.1–19.5 GiB` *(~`32.2 GiB` w/ GPU PLE + Vision)* | **Enable GPU PLE** (`--ple-gpu` / Settings → Server → *Keep n-gram table in memory*) |
 
 *\*Active RAM @ 64K excludes the `11.9 GiB` 4-bit `ngram_table.bin`, which is CPU-mmapped on demand by default (`0` GPU VRAM).*
 
@@ -154,4 +154,4 @@ Tell the user:
 - **Recommended settings in `MLX-Serve.app`:**
   - **MTP:** On (`exact` acceptance) · **PLD:** On · **KV Cache Quantization:** Off
   - **48 GB+ Macs only:** Turn on **Settings → Server → Keep n-gram table in memory** (`--ple-gpu`) for `200+ tok/s` code decode and `~3,000 tok/s` 16K prefill.
-  - **16 GB Macs only:** Set **Context size** to `8192`–`16384` in Model Settings to leave macOS breathing room.
+  - **16 GB Macs only:** Set **Context size** to `8192`–`16384` and disable Vision (`--no-vision`) in Model Settings to reclaim `0.83 GiB` and leave macOS breathing room.

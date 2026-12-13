@@ -47,15 +47,15 @@ The agent instructions live in **[AGENT_INSTALL.md](AGENT_INSTALL.md)** (and **[
 
 ## Understanding WSQ Tiers (`T0`, `T1`, `T2` → Bits)
 
-Every WSQ Qwen4 / Swift-Qwen4 pack keeps sensitive layers in high precision (**8-bit `g64`** dense attention, GDN, shared experts, `lm_head`, and native MTP draft head; exact **BF16** embeddings, routers, and norms; **4-bit `g32`** CPU-mmapped `ngram_table.bin`) and compresses the `120` routed MoE expert banks to one of three WSQ tiers:
+Every WSQ Qwen4 / Swift-Qwen4 pack keeps sensitive layers in high precision (**8-bit `g64`** dense attention, GDN, shared experts, `lm_head`, and native MTP draft head; exact **BF16** vision encoder, embeddings, routers, and norms; **4-bit `g32`** CPU-mmapped `ngram_table.bin`) and compresses the `120` routed MoE expert banks to one of three WSQ tiers:
 
 | Tier | MoE Bits (`bpw`) | Dense / Attention / MTP | Effective Trunk `bpw` | Disk Size | Active RAM @ 64K* | Best For |
 | :--- | :---: | :---: | :---: | ---: | ---: | :--- |
-| **`WSQ-T0`** | **2.15-bit** | 8-bit (`g64`) | **3.13 bpw** | `26.5 GB` | **`15.4 GiB`** | Smallest footprint — fits **16 GB–24 GB Macs**, beats MLX 2-bit in size, speed, and quality |
-| **`WSQ-T1`** | **2.65-bit** | 8-bit (`g64`) | **3.59 bpw** | `28.6 GB` | **`17.4–18.7 GiB`** | Best all-around balance — fits **24 GB Macs** with near-lossless accuracy |
-| **`WSQ-T2`** | **3.15-bit** | 8-bit (`g64`) | **4.05 bpw** | `30.6 GB` | **`19.1–19.5 GiB`** | Maximum quality — matches/beats MLX 8-bit (`100.1%–101.5%`) at half the RAM and ~35% faster decode |
+| **`WSQ-T0`** | **2.15-bit** | 8-bit (`g64`) | **3.13 bpw** | `27.4 GB` | **`15.4 GiB`** *(+0.83 w/ Vision)* | Smallest footprint — fits **16 GB–24 GB Macs**, beats MLX 2-bit in size, speed, and quality |
+| **`WSQ-T1`** | **2.65-bit** | 8-bit (`g64`) | **3.59 bpw** | `29.5 GB` | **`17.4–18.7 GiB`** *(+0.83 w/ Vision)* | Best all-around balance — fits **24 GB Macs** with near-lossless accuracy |
+| **`WSQ-T2`** | **3.15-bit** | 8-bit (`g64`) | **4.05 bpw** | `31.5 GB` | **`19.1–19.5 GiB`** *(+0.83 w/ Vision)* | Maximum quality — matches/beats MLX 8-bit (`100.1%–101.5%`) at half the RAM and ~35% faster decode |
 
-*\*Active RAM @ 64K = measured live GPU weights + 64K KV cache (single slot). The 12.8 GB (`11.9 GiB`) 4-bit n-gram table is CPU-mmapped on demand by default (0 GPU VRAM).*
+*\*Active RAM @ 64K = measured live GPU LM weights + 64K KV cache (`--no-vision`, matching the benchmark graphics below). Loading the included BF16 vision encoder adds `0.83 GiB`; pass `--no-vision` on tight 16 GB Macs to reclaim it. The 12.8 GB (`11.9 GiB`) 4-bit n-gram table is CPU-mmapped on demand by default (0 GPU VRAM).*
 
 ---
 
@@ -124,23 +124,23 @@ mlx-serve run thelogicalgate/Qwen4-35B-A3B-WSQ-T1
 
 ## Available Models on Hugging Face
 
-All packs are text-only (`language_model_only: true`, vision omitted), ship with native **8-bit MTP draft heads**, and are licensed **Apache-2.0** (derived from official upstream weights).
+All packs include the full **BF16 Vision encoder** (`+0.89 GB` disk / `+0.83 GiB` RAM; optional `--no-vision` toggle), ship with native **8-bit MTP draft heads**, and are licensed **Apache-2.0** (derived from official upstream weights).
 
-### Swift-Qwen4-35B-A3B (from [`ukisai/Swift-Qwen4-35B-A3B`](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B))
+### Swift-Qwen4-35B-A3B ([HF Collection](https://huggingface.co/collections/thelogicalgate/swift-qwen4-35b-a3b-wsq-6b1ddb44badee1f41629cb20) · from [`ukisai/Swift-Qwen4-35B-A3B`](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B))
 
-| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K | Quality Retained (vs MLX 8-bit) | 1-Slot Decode | 16K Prefill |
+| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | Quality Retained (vs MLX 8-bit) | 1-Slot Decode | 16K Prefill |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T2`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T2) | `T2` (`3.15b` / `4.05b`) | 30.6 GB | 19.5 GiB | **100.1%** (`+0.1 pp`) | **157 tok/s** *(233 w/ GPU PLE)* | 2,872 t/s |
-| [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T1`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T1) | `T1` (`2.65b` / `3.59b`) | 28.6 GB | 18.7 GiB | **98.9%** (`-1.0 pp`) | **154 tok/s** *(243 w/ GPU PLE)* | 2,861 t/s |
-| [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T0`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T0) | `T0` (`2.15b` / `3.13b`) | 26.5 GB | **15.4 GiB** | **98.9%** (`-1.0 pp`) | **150 tok/s** *(245 w/ GPU PLE)* | 2,649 t/s |
+| [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T2`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T2) | `T2` (`3.15b` / `4.05b`) | 31.5 GB | 19.5 GiB | **100.1%** (`+0.1 pp`) | **157 tok/s** *(233 w/ GPU PLE)* | 2,872 t/s |
+| [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T1`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | 18.7 GiB | **98.9%** (`-1.0 pp`) | **154 tok/s** *(243 w/ GPU PLE)* | 2,861 t/s |
+| [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T0`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **15.4 GiB** | **98.9%** (`-1.0 pp`) | **150 tok/s** *(245 w/ GPU PLE)* | 2,649 t/s |
 
-### Qwen4-35B-A3B (from [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B))
+### Qwen4-35B-A3B ([HF Collection](https://huggingface.co/collections/thelogicalgate/qwen4-35b-a3b-wsq-6b1de5878764a3cd46683b9f) · from [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B))
 
-| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K | Quality Retained (vs MLX 8-bit) | 1-Slot Decode | 16K Prefill |
+| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | Quality Retained (vs MLX 8-bit) | 1-Slot Decode | 16K Prefill |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| [`thelogicalgate/Qwen4-35B-A3B-WSQ-T2`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T2) | `T2` (`3.15b` / `4.05b`) | 30.6 GB | 19.1 GiB | **101.5%** (`+1.4 pp`) | **167 tok/s** | 2,893 t/s |
-| [`thelogicalgate/Qwen4-35B-A3B-WSQ-T1`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T1) | `T1` (`2.65b` / `3.59b`) | 28.6 GB | 17.4 GiB | **102.2%** (`+2.1 pp`) | **146 tok/s** *(182 w/ GPU PLE)* | 2,719 t/s |
-| [`thelogicalgate/Qwen4-35B-A3B-WSQ-T0`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T0) | `T0` (`2.15b` / `3.13b`) | 26.5 GB | **15.4 GiB** | **100.2%** (`+0.2 pp`) | **163 tok/s** | 2,857 t/s |
+| [`thelogicalgate/Qwen4-35B-A3B-WSQ-T2`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T2) | `T2` (`3.15b` / `4.05b`) | 31.5 GB | 19.1 GiB | **101.5%** (`+1.4 pp`) | **167 tok/s** | 2,893 t/s |
+| [`thelogicalgate/Qwen4-35B-A3B-WSQ-T1`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | 17.4 GiB | **102.2%** (`+2.1 pp`) | **146 tok/s** *(182 w/ GPU PLE)* | 2,719 t/s |
+| [`thelogicalgate/Qwen4-35B-A3B-WSQ-T0`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **15.4 GiB** | **100.2%** (`+0.2 pp`) | **163 tok/s** | 2,857 t/s |
 
 ---
 
