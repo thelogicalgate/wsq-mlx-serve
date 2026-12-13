@@ -26,8 +26,8 @@ MLX_SERVE=$(command -v mlx-serve || echo "/Applications/MLX-Serve.app/Contents/M
 **Preflight rules:**
 - **Architecture:** Must be `arm64` (Apple Silicon macOS). Intel Macs and Linux are not supported by this `macOS arm64` binary.
 - **MLX-Serve version:** Match the detected `mlx-serve --version` to the corresponding release tag:
-  - **`26.12.4`** *(Latest)* → tag `v1.0.2-mlx-serve-26.12.4`, expected SHA-256 `a0bef1097558eae8f412e640890a5a42253a971275895c5aec58887650ee1ada`
-  - **`26.12.2`** → tag `v1.0.2-mlx-serve-26.12.2`, expected SHA-256 `f036b5a68ae89a75be196c3d94aade766ca45594bf8169ac29241a722a933e2d`
+  - **`26.12.4`** *(Latest)* → tag `v1.0.3-mlx-serve-26.12.4`, expected SHA-256 `b8d72fec37bd8e8f0b2945b937a8fead5a7a0c2ea3d8426c1810a6b3095f40ab`
+  - **`26.12.2`** → tag `v1.0.3-mlx-serve-26.12.2`, expected SHA-256 `bce74367b77d2b164473b1dfedd1eede3c79fd51f1a22825d2d00d2ee20f98e7`
   - If the user has another version, check [GitHub Releases](https://github.com/thelogicalgate/wsq-mlx-serve/releases) for a matching tag (and fetch its `SHA256SUMS.txt`). If no matching release exists yet, warn the user before proceeding because MLX-Serve refuses mismatched kit pins.
 - **Disk space:** Require at least `34 GB` free (`27.4–31.5 GB` per model pack, including full BF16 vision).
 
@@ -49,8 +49,9 @@ Convert `hw.memsize` to GB (`mem_gb = hw.memsize / 1024^3`) and select the recom
 
 **Model family choice:**
 - Default to **`Swift-Qwen4-35B-A3B`** (`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T{0,1,2}`) — faster, more efficient thinking.
+- **`Qwen4-35B-A3B-WSQ-Cal`** (`thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T{0,1,2}`) — calibrated base Qwen4 (lowest KL, #1 overall score; recommended if the user wants base Qwen4).
 - **`ThinkingCap-Qwen4-35B-A3B`** (`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T{0,1,2}`) — Bottlecap AI's shorter-thinking variant (if requested).
-- **`Qwen4-35B-A3B`** (`thelogicalgate/Qwen4-35B-A3B-WSQ-T{0,1,2}`) — base Alibaba Qwen4 (if requested).
+- **`Qwen4-35B-A3B`** (`thelogicalgate/Qwen4-35B-A3B-WSQ-T{0,1,2}`) — data-free base Alibaba Qwen4 (if requested).
 
 ---
 
@@ -65,12 +66,12 @@ MLX_VER=$("$MLX_SERVE" --version | awk '/^mlx-serve /{print $2; exit}')
 
 case "$MLX_VER" in
   26.12.4)
-    TAG="v1.0.2-mlx-serve-26.12.4"
-    EXPECTED_SHA="a0bef1097558eae8f412e640890a5a42253a971275895c5aec58887650ee1ada"
+    TAG="v1.0.3-mlx-serve-26.12.4"
+    EXPECTED_SHA="b8d72fec37bd8e8f0b2945b937a8fead5a7a0c2ea3d8426c1810a6b3095f40ab"
     ;;
   26.12.2)
-    TAG="v1.0.2-mlx-serve-26.12.2"
-    EXPECTED_SHA="f036b5a68ae89a75be196c3d94aade766ca45594bf8169ac29241a722a933e2d"
+    TAG="v1.0.3-mlx-serve-26.12.2"
+    EXPECTED_SHA="bce74367b77d2b164473b1dfedd1eede3c79fd51f1a22825d2d00d2ee20f98e7"
     ;;
   *)
     # Check GitHub Releases dynamically for a newer matching -mlx-serve-<ver> tag
@@ -99,7 +100,7 @@ otool -tV /tmp/wsq.dylib | grep -i '\bsvc\b' | wc -l
 Tell the user clearly:
 1. Their detected Mac RAM, free disk space, `MLX-Serve` version, and your recommended model (`thelogicalgate/<Model>-WSQ-T<N>`) and why.
 2. That `wsq.dylib` is a **closed-source, precompiled native `arm64` binary** (install at your own risk; runs in-process with `mlx-serve`), and summarize the local inspection results:
-   - SHA-256 matched the release's `SHA256SUMS.txt` (`a0bef1097558...` for `v26.12.4` or `f036b5a68ae8...` for `v26.12.2`)
+   - SHA-256 matched the release's `SHA256SUMS.txt` (`b8d72fec37bd...` for `v26.12.4` or `bce74367b77d...` for `v26.12.2`)
    - Links only `/usr/lib/libSystem.B.dylib`
    - Imports strictly MLX-C math ops + `malloc`/`free` (`0` network, filesystem, env, or exec imports; `0` raw `svc` syscalls)
 3. Wait for the user to confirm before running Step 4.

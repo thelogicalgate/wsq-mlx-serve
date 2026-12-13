@@ -2,7 +2,7 @@
 
 Native Apple Silicon (`arm64` Metal) quantization runtime plugin (`wsq.dylib`) for **[MLX-Serve](https://github.com/ddalcu/mlx-serve)**.
 
-WSQ brings 35B MoE models like **Qwen4-35B-A3B** and **Swift-Qwen4-35B-A3B** cleanly onto **16 GB–24 GB Macs** at 64K context — retaining **98.9%–102.2%** of MLX 8-bit quality while outrunning native MLX 8-bit and GGUF baselines.
+WSQ brings 35B MoE models like **Qwen4-35B-A3B** and **Swift-Qwen4-35B-A3B** cleanly onto **16 GB–24 GB Macs** at 64K context — retaining **98.9%–102.8%** of MLX 8-bit quality while outrunning native MLX 8-bit, `oQh`, and GGUF baselines.
 
 > **Compatibility:** Prebuilt releases available for **`MLX-Serve v26.12.4`** *(Latest)* and **`MLX-Serve v26.12.2`** (`macOS arm64`, Apple Silicon). Because MLX-Serve pins plugins to the server's exact MLX kit hash, always download the release matching your installed `MLX-Serve` version (`mlx-serve --version`).
 >
@@ -15,8 +15,8 @@ WSQ brings 35B MoE models like **Qwen4-35B-A3B** and **Swift-Qwen4-35B-A3B** cle
 
 | MLX-Serve Version | GitHub Release | `wsq.dylib` SHA-256 | Notes |
 | :--- | :--- | :--- | :--- |
-| **`v26.12.4`** *(Latest)* | [`v1.0.2-mlx-serve-26.12.4`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.2-mlx-serve-26.12.4) | `a0bef1097558eae8f412e640890a5a42253a971275895c5aec58887650ee1ada` | Rebuilt on `kit-26.12.4` (`patch=155b7bd92c6f`, Zig `0.17.1`) |
-| **`v26.12.2`** | [`v1.0.2-mlx-serve-26.12.2`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.2-mlx-serve-26.12.2) | `78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15` | [VirusTotal `0 / 47` clean](https://www.virustotal.com/gui/file/78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15) |
+| **`v26.12.4`** *(Latest)* | [`v1.0.3-mlx-serve-26.12.4`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.3-mlx-serve-26.12.4) | `b8d72fec37bd8e8f0b2945b937a8fead5a7a0c2ea3d8426c1810a6b3095f40ab` | Portable MSL 3.0+ (M1–M5) + vectorized prefill & sorted MoE pipeline (`+36–66%` faster 16K prefill vs `v1.0.2`; `kit-26.12.4`) |
+| **`v26.12.2`** | [`v1.0.3-mlx-serve-26.12.2`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.3-mlx-serve-26.12.2) | `bce74367b77d2b164473b1dfedd1eede3c79fd51f1a22825d2d00d2ee20f98e7` | Portable MSL 3.0+ + `v1.0.3` speedups (`kit-26.12.2`; prior `v1.0.0` [VirusTotal `0 / 47` clean](https://www.virustotal.com/gui/file/78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15)) |
 
 Before installing `wsq.dylib`, you can also independently inspect the binary on your own Mac in seconds:
 
@@ -70,21 +70,21 @@ Download the release matching your `mlx-serve --version` from **[Releases](https
 **For `MLX-Serve v26.12.4` (Latest):**
 ```bash
 curl -L -o wsq.dylib \
-  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.2-mlx-serve-26.12.4/wsq.dylib
+  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.3-mlx-serve-26.12.4/wsq.dylib
 
 shasum -a 256 wsq.dylib
 # Expected:
-# a0bef1097558eae8f412e640890a5a42253a971275895c5aec58887650ee1ada  wsq.dylib
+# b8d72fec37bd8e8f0b2945b937a8fead5a7a0c2ea3d8426c1810a6b3095f40ab  wsq.dylib
 ```
 
 **For `MLX-Serve v26.12.2`:**
 ```bash
 curl -L -o wsq.dylib \
-  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.2-mlx-serve-26.12.2/wsq.dylib
+  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.3-mlx-serve-26.12.2/wsq.dylib
 
 shasum -a 256 wsq.dylib
 # Expected:
-# f036b5a68ae89a75be196c3d94aade766ca45594bf8169ac29241a722a933e2d  wsq.dylib
+# bce74367b77d2b164473b1dfedd1eede3c79fd51f1a22825d2d00d2ee20f98e7  wsq.dylib
 ```
 
 *(If you downloaded `wsq.dylib` through Safari/Chrome instead of `curl`, clear the macOS Gatekeeper quarantine flag first:)*
@@ -139,6 +139,16 @@ mlx-serve run thelogicalgate/Qwen4-35B-A3B-WSQ-T1
 
 All packs include the full **BF16 Vision encoder** (`+0.89 GB` disk / `+0.83 GiB` RAM; optional `--no-vision` toggle), ship with native **8-bit MTP draft heads**, and are licensed **Apache-2.0** (derived from official upstream weights).
 
+### Qwen4-35B-A3B **WSQ-Cal** *(Calibrated — Lowest KL & #1 Overall Score · from [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B))*
+
+Calibrated WSQ cuts held-out 40-layer KL divergence by **13%–23%** vs data-free WSQ using the **exact same `wsq.dylib`** plugin (`100%` wire-compatible, zero runtime overhead). On `wsq.dylib v1.0.3`, 16K prefill reaches **`2,732–2,896 t/s`** and 16K decode reaches **`188–191 t/s`**:
+
+| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | Mean KL ↓ | Quality Retained (vs MLX 8-bit) | 16K Prefill (`v1.0.3`) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| [`thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T2`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T2) | `T2` (`3.15b` / `4.05b`) | 31.5 GB | **19.5 GiB** | **0.071** *(−23%)* | **102.8%** (`+2.6 pp`, #1 overall) | **2,896 t/s** |
+| [`thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T1`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T1) | `T1` (`2.65b` / `3.59b`) | 29.4 GB | **16.9 GiB** | **0.119** *(−18%)* | **101.4%** (`+1.3 pp`) | **2,831 t/s** |
+| [`thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T0`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **15.5 GiB** | **0.197** *(−13%)* | **100.5%** (`+0.5 pp`) | **2,732 t/s** |
+
 ### Swift-Qwen4-35B-A3B ([HF Collection](https://huggingface.co/collections/thelogicalgate/swift-qwen4-35b-a3b-wsq-6b1ddb44badee1f41629cb20) · from [`ukisai/Swift-Qwen4-35B-A3B`](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B))
 
 | Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | Quality Retained (vs MLX 8-bit) | 1-Slot Decode | 16K Prefill |
@@ -170,6 +180,9 @@ Bottlecap AI's shorter-thinking `Qwen4-35B-A3B` variant (full BF16 Vision + 8-bi
 ## Live Measured Benchmarks (Apple M5 Max 40-GPU, 128 GB)
 
 All models evaluated live across **376 graded items** (`HumanEval`, `GSM8K`, `MMLU-Pro`, `ARC-Challenge`, `NIAH-16K`, `ToolCall JSON`) at `temp=0.0`, `effort=low`, head-to-head against native MLX affine (8/4/3/2-bit) on `MLX-Serve v26.12.2` and GGUF quants on `llama.cpp 1.1.1` Metal:
+
+### Qwen4-35B-A3B — WSQ & WSQ-Cal vs oQh / oQ4e
+![Qwen4-35B-A3B WSQ & WSQ-Cal vs oQh / oQ4e](assets/wsq_cal_vs_oqh_qwen4.png)
 
 ### Swift-Qwen4-35B-A3B
 ![Swift-Qwen4-35B-A3B WSQ Benchmark](assets/wsq_report_swift_qwen4_35b_a3b.png)
