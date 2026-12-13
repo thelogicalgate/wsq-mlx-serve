@@ -49,7 +49,8 @@ Convert `hw.memsize` to GB (`mem_gb = hw.memsize / 1024^3`) and select the recom
 
 **Model family choice:**
 - Default to **`Swift-Qwen4-35B-A3B`** (`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T{0,1,2}`) — faster, more efficient thinking.
-- Use **`Qwen4-35B-A3B`** (`thelogicalgate/Qwen4-35B-A3B-WSQ-T{0,1,2}`) if the user asks for base Alibaba Qwen4 instead (or offer both).
+- **`ThinkingCap-Qwen4-35B-A3B`** (`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T{0,1,2}`) — Bottlecap AI's shorter-thinking variant (if requested).
+- **`Qwen4-35B-A3B`** (`thelogicalgate/Qwen4-35B-A3B-WSQ-T{0,1,2}`) — base Alibaba Qwen4 (if requested).
 
 ---
 
@@ -58,13 +59,29 @@ Convert `hw.memsize` to GB (`mem_gb = hw.memsize / 1024^3`) and select the recom
 Download `wsq.dylib` into `/tmp` **without installing it yet**, and verify its checksum and imports:
 
 ```bash
-# Pick the release matching `mlx-serve --version`:
-#   For MLX-Serve 26.12.4:
-TAG="v1.0.1-mlx-serve-26.12.4"
-EXPECTED_SHA="9b08b6819a6a9decadaf632d802cc412914c400ce786b9ec68fcd0220fe8448a"
-#   (For MLX-Serve 26.12.2, use TAG="v1.0.0-mlx-serve-26.12.2" and
-#    EXPECTED_SHA="78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15")
+# Auto-detect installed MLX-Serve version and match the corresponding GitHub Release tag
+MLX_SERVE=$(command -v mlx-serve || echo "/Applications/MLX-Serve.app/Contents/MacOS/mlx-serve")
+MLX_VER=$("$MLX_SERVE" --version | awk '/^mlx-serve /{print $2; exit}')
 
+case "$MLX_VER" in
+  26.12.4)
+    TAG="v1.0.1-mlx-serve-26.12.4"
+    EXPECTED_SHA="9b08b6819a6a9decadaf632d802cc412914c400ce786b9ec68fcd0220fe8448a"
+    ;;
+  26.12.2)
+    TAG="v1.0.0-mlx-serve-26.12.2"
+    EXPECTED_SHA="78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15"
+    ;;
+  *)
+    # Check GitHub Releases dynamically for a newer matching -mlx-serve-<ver> tag
+    TAG=$(curl -fsSL "https://api.github.com/repos/thelogicalgate/wsq-mlx-serve/releases" \
+      | python3 -c "import sys,json; v='$MLX_VER'; rs=json.load(sys.stdin); m=[r['tag_name'] for r in rs if r['tag_name'].endswith('-mlx-serve-'+v)]; print(m[0] if m else '')")
+    test -n "$TAG" || { echo "No prebuilt wsq.dylib release found yet for MLX-Serve $MLX_VER"; exit 1; }
+    EXPECTED_SHA=$(curl -fsSL "https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/${TAG}/SHA256SUMS.txt" | awk '{print $1; exit}')
+    ;;
+esac
+
+echo "Matched MLX-Serve $MLX_VER -> $TAG"
 curl -fsSL -o /tmp/wsq.dylib \
   "https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/${TAG}/wsq.dylib"
 

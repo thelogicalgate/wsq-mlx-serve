@@ -155,6 +155,16 @@ All packs include the full **BF16 Vision encoder** (`+0.89 GB` disk / `+0.83 GiB
 | [`thelogicalgate/Qwen4-35B-A3B-WSQ-T1`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | 17.4 GiB | **102.2%** (`+2.1 pp`) | **146 tok/s** *(182 w/ GPU PLE)* | 2,719 t/s |
 | [`thelogicalgate/Qwen4-35B-A3B-WSQ-T0`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **15.4 GiB** | **100.2%** (`+0.2 pp`) | **163 tok/s** | 2,857 t/s |
 
+### ThinkingCap-Qwen4-35B-A3B ([HF Collection](https://huggingface.co/collections/thelogicalgate/thinkingcap-qwen4-35b-a3b-wsq-6b1ee2e3d06e23bd2afe3c01) · from [`bottlecapai/ThinkingCap-Qwen4-35B-A3B`](https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B))
+
+Bottlecap AI's shorter-thinking `Qwen4-35B-A3B` variant (full BF16 Vision + 8-bit MTP included, live-verified on `MLX-Serve v26.12.4`):
+
+| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | Hardware Target |
+| :--- | :--- | ---: | ---: | :--- |
+| [`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T2`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T2) | `T2` (`3.15b` / `4.05b`) | 31.5 GB | `~19.1–19.5 GiB` | 24 GB–32 GB+ Macs (max accuracy) |
+| [`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T1`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | `~17.4–18.7 GiB` | 24 GB Macs (best balance) |
+| [`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T0`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **`~15.4 GiB`** | 16 GB–24 GB Macs (smallest footprint) |
+
 ---
 
 ## Live Measured Benchmarks (Apple M5 Max 40-GPU, 128 GB)
