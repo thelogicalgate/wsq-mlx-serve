@@ -168,6 +168,11 @@ rm -f /tmp/wsq_smoke.log
 
 Confirm `[plugins] loaded wsq` appears and the reply contains `Paris`.
 
+> **Normal startup log lines (DO NOT treat as errors):**
+> - `[qwen4] wsq: 0 trunk linears on the quant plugin` — **Expected!** Dense trunk linears (attention, GDN, shared expert, embeddings, `lm_head`) intentionally remain native 8-bit MLX; only the 120 MoE expert banks (`40 layers × 3 × 256 experts`, >91% of trunk weights) are WSQ-quantized and bind silently to `wsq.dylib` right after (`Precomputing MoE layer weights...`).
+> - `weight prefix: config implies "language_model.model", checkpoint uses "model.language_model" — using the checkpoint's` — **Expected!** Benign auto-detection notice; MLX-Serve resolves the checkpoint prefix automatically.
+> - **Verify via `--serve` (or the GUI app), NOT offline `--prompt` or `plugin check --model`:** In `MLX-Serve`, offline CLI `--prompt` mode skips loading third-party plugins (causing a `gather_mm` shape error), and `mlx-serve plugin check wsq.dylib --model <dir>` only inspects top-level `quantization` (`8-bit affine` for the dense trunk) and prints `it does not claim the pack` even on valid WSQ checkpoints. Always run `mlx-serve plugin check ~/.mlx-serve/plugins/wsq.dylib` (without `--model`) and test inference via `--serve`.
+
 ---
 
 ## Step 6 — Final Handoff to the User

@@ -181,5 +181,7 @@ All models evaluated live across **376 graded items** (`HumanEval`, `GSM8K`, `MM
 
 ## Troubleshooting
 
+- **`[qwen4] wsq: 0 trunk linears on the quant plugin` or `weight prefix: ... — using the checkpoint's` in logs:** Both lines are **100% normal and expected**. Dense trunk projections (attention, shared expert, embeddings, `lm_head`) intentionally stay native 8-bit MLX for accuracy; only the 120 MoE expert banks (`40 layers × 3 × 256 experts`, >91% of the trunk) are WSQ-quantized and bind automatically to `wsq.dylib` on the next step.
+- **`mlx-serve plugin check wsq.dylib --model <dir>` says `it does not claim the pack`:** Run `mlx-serve plugin check ~/.mlx-serve/plugins/wsq.dylib` **without `--model`**. The `--model` flag only checks the top-level dense-trunk `quantization` field (`8-bit affine`), not the WSQ MoE metadata.
 - **`MLX-Serve` refuses to load `wsq.dylib` after an app update:** MLX-Serve checks the plugin's `mlx.version` ABI pin on startup. Check the [Releases page](https://github.com/thelogicalgate/wsq-mlx-serve/releases) for an updated `wsq.dylib` matching your MLX-Serve version and re-run `mlx-serve plugin install ./wsq.dylib --yes`.
-- **`gather_mm` shape mismatch error on load:** This means `wsq.dylib` is not enabled yet. Confirm `~/.mlx-serve/plugins.json` has `{"enabled": true}`, confirm `wsq.dylib` is installed in `~/.mlx-serve/plugins/`, and restart MLX-Serve.
+- **`gather_mm` shape mismatch error on load:** This means `wsq.dylib` was not loaded for that invocation. Confirm `~/.mlx-serve/plugins.json` has `{"enabled": true}`, confirm the `wsq.dylib` release tag matches your `mlx-serve --version`, and run via the `MLX-Serve.app` GUI or `mlx-serve --serve` (offline CLI `--prompt` mode skips loading plugins).
