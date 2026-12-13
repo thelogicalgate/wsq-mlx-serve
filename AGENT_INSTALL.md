@@ -26,8 +26,8 @@ MLX_SERVE=$(command -v mlx-serve || echo "/Applications/MLX-Serve.app/Contents/M
 **Preflight rules:**
 - **Architecture:** Must be `arm64` (Apple Silicon macOS). Intel Macs and Linux are not supported by this `macOS arm64` binary.
 - **MLX-Serve version:** Match the detected `mlx-serve --version` to the corresponding release tag:
-  - **`26.12.4`** *(Latest)* → tag `v1.0.1-mlx-serve-26.12.4`, expected SHA-256 `9b08b6819a6a9decadaf632d802cc412914c400ce786b9ec68fcd0220fe8448a`
-  - **`26.12.2`** → tag `v1.0.0-mlx-serve-26.12.2`, expected SHA-256 `78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15`
+  - **`26.12.4`** *(Latest)* → tag `v1.0.2-mlx-serve-26.12.4`, expected SHA-256 `a0bef1097558eae8f412e640890a5a42253a971275895c5aec58887650ee1ada`
+  - **`26.12.2`** → tag `v1.0.2-mlx-serve-26.12.2`, expected SHA-256 `f036b5a68ae89a75be196c3d94aade766ca45594bf8169ac29241a722a933e2d`
   - If the user has another version, check [GitHub Releases](https://github.com/thelogicalgate/wsq-mlx-serve/releases) for a matching tag (and fetch its `SHA256SUMS.txt`). If no matching release exists yet, warn the user before proceeding because MLX-Serve refuses mismatched kit pins.
 - **Disk space:** Require at least `34 GB` free (`27.4–31.5 GB` per model pack, including full BF16 vision).
 
@@ -65,12 +65,12 @@ MLX_VER=$("$MLX_SERVE" --version | awk '/^mlx-serve /{print $2; exit}')
 
 case "$MLX_VER" in
   26.12.4)
-    TAG="v1.0.1-mlx-serve-26.12.4"
-    EXPECTED_SHA="9b08b6819a6a9decadaf632d802cc412914c400ce786b9ec68fcd0220fe8448a"
+    TAG="v1.0.2-mlx-serve-26.12.4"
+    EXPECTED_SHA="a0bef1097558eae8f412e640890a5a42253a971275895c5aec58887650ee1ada"
     ;;
   26.12.2)
-    TAG="v1.0.0-mlx-serve-26.12.2"
-    EXPECTED_SHA="78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15"
+    TAG="v1.0.2-mlx-serve-26.12.2"
+    EXPECTED_SHA="f036b5a68ae89a75be196c3d94aade766ca45594bf8169ac29241a722a933e2d"
     ;;
   *)
     # Check GitHub Releases dynamically for a newer matching -mlx-serve-<ver> tag
@@ -99,7 +99,7 @@ otool -tV /tmp/wsq.dylib | grep -i '\bsvc\b' | wc -l
 Tell the user clearly:
 1. Their detected Mac RAM, free disk space, `MLX-Serve` version, and your recommended model (`thelogicalgate/<Model>-WSQ-T<N>`) and why.
 2. That `wsq.dylib` is a **closed-source, precompiled native `arm64` binary** (install at your own risk; runs in-process with `mlx-serve`), and summarize the local inspection results:
-   - SHA-256 matched the release's `SHA256SUMS.txt` (`9b08b6819a6a...` for `v26.12.4` or `78f805b8476d...` for `v26.12.2`)
+   - SHA-256 matched the release's `SHA256SUMS.txt` (`a0bef1097558...` for `v26.12.4` or `f036b5a68ae8...` for `v26.12.2`)
    - Links only `/usr/lib/libSystem.B.dylib`
    - Imports strictly MLX-C math ops + `malloc`/`free` (`0` network, filesystem, env, or exec imports; `0` raw `svc` syscalls)
 3. Wait for the user to confirm before running Step 4.

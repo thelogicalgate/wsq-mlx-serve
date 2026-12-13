@@ -15,8 +15,8 @@ WSQ brings 35B MoE models like **Qwen4-35B-A3B** and **Swift-Qwen4-35B-A3B** cle
 
 | MLX-Serve Version | GitHub Release | `wsq.dylib` SHA-256 | Notes |
 | :--- | :--- | :--- | :--- |
-| **`v26.12.4`** *(Latest)* | [`v1.0.1-mlx-serve-26.12.4`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.1-mlx-serve-26.12.4) | `9b08b6819a6a9decadaf632d802cc412914c400ce786b9ec68fcd0220fe8448a` | Rebuilt on `kit-26.12.4` (`patch=155b7bd92c6f`, Zig `0.17.1`) |
-| **`v26.12.2`** | [`v1.0.0-mlx-serve-26.12.2`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.0-mlx-serve-26.12.2) | `78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15` | [VirusTotal `0 / 47` clean](https://www.virustotal.com/gui/file/78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15) |
+| **`v26.12.4`** *(Latest)* | [`v1.0.2-mlx-serve-26.12.4`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.2-mlx-serve-26.12.4) | `a0bef1097558eae8f412e640890a5a42253a971275895c5aec58887650ee1ada` | Rebuilt on `kit-26.12.4` (`patch=155b7bd92c6f`, Zig `0.17.1`) |
+| **`v26.12.2`** | [`v1.0.2-mlx-serve-26.12.2`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.2-mlx-serve-26.12.2) | `78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15` | [VirusTotal `0 / 47` clean](https://www.virustotal.com/gui/file/78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15) |
 
 Before installing `wsq.dylib`, you can also independently inspect the binary on your own Mac in seconds:
 
@@ -70,21 +70,21 @@ Download the release matching your `mlx-serve --version` from **[Releases](https
 **For `MLX-Serve v26.12.4` (Latest):**
 ```bash
 curl -L -o wsq.dylib \
-  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.1-mlx-serve-26.12.4/wsq.dylib
+  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.2-mlx-serve-26.12.4/wsq.dylib
 
 shasum -a 256 wsq.dylib
 # Expected:
-# 9b08b6819a6a9decadaf632d802cc412914c400ce786b9ec68fcd0220fe8448a  wsq.dylib
+# a0bef1097558eae8f412e640890a5a42253a971275895c5aec58887650ee1ada  wsq.dylib
 ```
 
 **For `MLX-Serve v26.12.2`:**
 ```bash
 curl -L -o wsq.dylib \
-  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.0-mlx-serve-26.12.2/wsq.dylib
+  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.2-mlx-serve-26.12.2/wsq.dylib
 
 shasum -a 256 wsq.dylib
 # Expected:
-# 78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15  wsq.dylib
+# f036b5a68ae89a75be196c3d94aade766ca45594bf8169ac29241a722a933e2d  wsq.dylib
 ```
 
 *(If you downloaded `wsq.dylib` through Safari/Chrome instead of `curl`, clear the macOS Gatekeeper quarantine flag first:)*
