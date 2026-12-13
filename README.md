@@ -4,7 +4,7 @@ Native Apple Silicon (`arm64` Metal) quantization runtime plugin (`wsq.dylib`) f
 
 WSQ brings 35B MoE models like **Qwen4-35B-A3B** and **Swift-Qwen4-35B-A3B** cleanly onto **16 GB–24 GB Macs** at 64K context — retaining **98.9%–102.2%** of MLX 8-bit quality while outrunning native MLX 8-bit and GGUF baselines.
 
-> **Compatibility:** Built for **`MLX-Serve v26.12.2`** (`macOS arm64`, MLX `0.33.0`, plugin kit pin `mlx=266a9bd01453`). Because MLX-Serve pins plugins to the server's MLX ABI, install the release matching your MLX-Serve version.
+> **Compatibility:** Prebuilt releases available for **`MLX-Serve v26.12.4`** *(Latest)* and **`MLX-Serve v26.12.2`** (`macOS arm64`, Apple Silicon). Because MLX-Serve pins plugins to the server's exact MLX kit hash, always download the release matching your installed `MLX-Serve` version (`mlx-serve --version`).
 >
 > **Important Security Notice (Compiled Binary — Install at Your Own Risk):**
 > `wsq.dylib` is distributed as a **closed-source, precompiled native `arm64` binary** (proprietary / patent-pending quantization format) and is **not** part of the open-source `CommunityServe/plugins` catalog. Native plugins run inside the `mlx-serve` process with your user permissions — **only install and run this binary at your own risk**, and verify its SHA-256 and imports below before loading it. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
@@ -13,14 +13,16 @@ WSQ brings 35B MoE models like **Qwen4-35B-A3B** and **Swift-Qwen4-35B-A3B** cle
 
 ## Security & Local Self-Verification
 
-- **VirusTotal Scan (`v1.0.0-mlx-serve-26.12.2`):** **`0 / 47` detections** (*"No security vendors flagged this file as malicious"*) — [View VirusTotal Report](https://www.virustotal.com/gui/file/78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15)
+| MLX-Serve Version | GitHub Release | `wsq.dylib` SHA-256 | Notes |
+| :--- | :--- | :--- | :--- |
+| **`v26.12.4`** *(Latest)* | [`v1.0.1-mlx-serve-26.12.4`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.1-mlx-serve-26.12.4) | `9b08b6819a6a9decadaf632d802cc412914c400ce786b9ec68fcd0220fe8448a` | Rebuilt on `kit-26.12.4` (`patch=155b7bd92c6f`, Zig `0.17.1`) |
+| **`v26.12.2`** | [`v1.0.0-mlx-serve-26.12.2`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.0-mlx-serve-26.12.2) | `78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15` | [VirusTotal `0 / 47` clean](https://www.virustotal.com/gui/file/78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15) |
 
 Before installing `wsq.dylib`, you can also independently inspect the binary on your own Mac in seconds:
 
 ```bash
-# 1. Verify exact SHA-256 checksum
+# 1. Verify exact SHA-256 checksum (compare against the table above / SHA256SUMS.txt)
 shasum -a 256 wsq.dylib
-# Expected: 78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15  wsq.dylib
 
 # 2. Verify linked dynamic libraries (only libSystem.B.dylib)
 otool -L wsq.dylib
@@ -61,10 +63,21 @@ Every WSQ Qwen4 / Swift-Qwen4 pack keeps sensitive layers in high precision (**8
 
 ## How to Install `wsq.dylib` in MLX-Serve
 
-### Step 1 — Download `wsq.dylib` and Verify SHA-256
+### Step 1 — Download `wsq.dylib` Matching Your MLX-Serve Version and Verify SHA-256
 
-Download `wsq.dylib` from the **[Releases page](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.0-mlx-serve-26.12.2)** or via Terminal:
+Download the release matching your `mlx-serve --version` from **[Releases](https://github.com/thelogicalgate/wsq-mlx-serve/releases)** or via Terminal:
 
+**For `MLX-Serve v26.12.4` (Latest):**
+```bash
+curl -L -o wsq.dylib \
+  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.1-mlx-serve-26.12.4/wsq.dylib
+
+shasum -a 256 wsq.dylib
+# Expected:
+# 9b08b6819a6a9decadaf632d802cc412914c400ce786b9ec68fcd0220fe8448a  wsq.dylib
+```
+
+**For `MLX-Serve v26.12.2`:**
 ```bash
 curl -L -o wsq.dylib \
   https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.0-mlx-serve-26.12.2/wsq.dylib
