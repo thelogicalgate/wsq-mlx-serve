@@ -47,11 +47,11 @@ Convert `hw.memsize` to GB (`mem_gb = hw.memsize / 1024^3`) and select the recom
 
 *\*Active RAM @ 64K excludes the `11.9 GiB` 4-bit `ngram_table.bin`, which is CPU-mmapped on demand by default (`0` GPU VRAM).*
 
-**Model family choice:**
-- Default to **`Swift-Qwen4-35B-A3B`** (`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T{0,1,2}`) — faster, more efficient thinking.
-- **`Qwen4-35B-A3B-WSQ-Cal`** (`thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T{0,1,2}`) — calibrated base Qwen4 (lowest KL, #1 overall score; recommended if the user wants base Qwen4).
-- **`ThinkingCap-Qwen4-35B-A3B`** (`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T{0,1,2}`) — Bottlecap AI's shorter-thinking variant (if requested).
-- **`Qwen4-35B-A3B`** (`thelogicalgate/Qwen4-35B-A3B-WSQ-T{0,1,2}`) — data-free base Alibaba Qwen4 (if requested).
+**Model family choice (prefer `WSQ-Cal` calibrated packs by default — lower KL at identical speed on `wsq.dylib v1.0.3`):**
+- Default to **`Swift-Qwen4-35B-A3B-WSQ-Cal`** (`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T{0,1,2}`) — faster, more efficient thinking + model-specific calibration.
+- **`ThinkingCap-Qwen4-35B-A3B-WSQ-Cal`** (`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T{0,1,2}`) — Bottlecap AI's shorter-thinking variant + model-specific calibration (if requested).
+- **`Qwen4-35B-A3B-WSQ-Cal`** (`thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T{0,1,2}`) — calibrated base Alibaba Qwen4 (lowest KL, #1 overall score; recommended if the user wants base Qwen4).
+- Data-free sibling packs are also available (`Swift-Qwen4-35B-A3B-WSQ-T{0,1,2}`, `ThinkingCap-Qwen4-35B-A3B-WSQ-T{0,1,2}`, `Qwen4-35B-A3B-WSQ-T{0,1,2}`) if explicitly requested.
 
 ---
 
@@ -142,7 +142,7 @@ PY
 
 ## Step 5 — Pull the Chosen Model & Verify End-to-End
 
-Pull the selected Hugging Face repo (e.g. `MODEL_REPO="thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T1"`):
+Pull the selected Hugging Face repo (e.g. `MODEL_REPO="thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T1"`):
 
 ```bash
 MLX_SERVE=$(command -v mlx-serve || echo "/Applications/MLX-Serve.app/Contents/MacOS/mlx-serve")

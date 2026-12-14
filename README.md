@@ -121,14 +121,17 @@ wsq (quant) passes the conformance suite
 
 **CLI:**
 ```bash
-# Swift-Qwen4 (recommended — faster thinking & higher efficiency)
-mlx-serve run thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T1
+# Swift-Qwen4 WSQ-Cal (recommended — faster thinking + calibrated accuracy)
+mlx-serve run thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T1
 
-# Or Qwen4-35B-A3B
-mlx-serve run thelogicalgate/Qwen4-35B-A3B-WSQ-T1
+# ThinkingCap-Qwen4 WSQ-Cal (shorter thinking + calibrated accuracy)
+mlx-serve run thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T1
+
+# Or base Qwen4-35B-A3B WSQ-Cal
+mlx-serve run thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T1
 ```
 
-**MLX-Serve macOS App:** Open **Models → Download**, paste any Hugging Face repo ID from the table below (e.g. `thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T1`), download, and load.
+**MLX-Serve macOS App:** Open **Models → Download**, paste any Hugging Face repo ID from the tables below (e.g. `thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T1`), download, and load.
 
 > **Performance Tip (48 GB+ / 64 GB+ / 128 GB Macs):**
 > In **MLX-Serve Settings → Server**, enable **`Keep n-gram table in memory`** (or pass `--ple-gpu` on CLI). This keeps the `11.9 GiB` 4-bit n-gram table resident on GPU (`~31 GiB` total @ 64K) for **`205–245 tok/s`** code decode and **`~3,000 tok/s`** 16K prefill. Leave **KV Cache Quantization = Off** and **MTP = On (Exact)**.
@@ -139,7 +142,27 @@ mlx-serve run thelogicalgate/Qwen4-35B-A3B-WSQ-T1
 
 All packs include the full **BF16 Vision encoder** (`+0.89 GB` disk / `+0.83 GiB` RAM; optional `--no-vision` toggle), ship with native **8-bit MTP draft heads**, and are licensed **Apache-2.0** (derived from official upstream weights).
 
-### Qwen4-35B-A3B **WSQ-Cal** ([HF Collection](https://huggingface.co/collections/thelogicalgate/qwen4-35b-a3b-wsq-cal-6b1f3c73f5980c9eeda4cd46) · *Calibrated — Lowest KL & #1 Overall Score* · from [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B))
+### Swift-Qwen4-35B-A3B **WSQ-Cal** ([HF Collection](https://huggingface.co/collections/thelogicalgate/swift-qwen4-35b-a3b-wsq-cal-6b1f6eea9ee03ab1882b6989) · *Recommended — Faster Thinking + Calibrated* · from [`ukisai/Swift-Qwen4-35B-A3B`](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B))
+
+Model-specific activation calibration on `ukisai/Swift-Qwen4-35B-A3B` cuts 40-layer held-out KL divergence by **16.9%** on `T2` (**−40.2%** on Code) with zero speed penalty on `wsq.dylib v1.0.3`:
+
+| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | 40-Layer Mean KL ↓ | Prose / Code PPL | Live Verify (`v1.0.3`) |
+| :--- | :--- | ---: | ---: | :--- | :---: | ---: |
+| [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T2`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T2) | `T2` (`3.15b` / `4.05b`) | 31.5 GB | **19.5 GiB** | **0.067** *(−16.9% vs `0.081`)* | `8.66` / `2.15` | **218.5 t/s** |
+| [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T1`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | **18.7 GiB** | **0.110** | `8.86` / `2.15` | **227.1 t/s** |
+| [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T0`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **15.4 GiB** | **0.179** | `9.24` / `2.16` | **265.5 t/s** |
+
+### ThinkingCap-Qwen4-35B-A3B **WSQ-Cal** ([HF Collection](https://huggingface.co/collections/thelogicalgate/thinkingcap-qwen4-35b-a3b-wsq-cal-6b1f87b112c6bd26d19a443a) · *Shorter Thinking + Calibrated* · from [`bottlecapai/ThinkingCap-Qwen4-35B-A3B`](https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B))
+
+Model-specific activation calibration directly on Bottlecap AI's shorter-thinking `ThinkingCap-Qwen4-35B-A3B` (full BF16 Vision + 8-bit MTP included, live-verified on `MLX-Serve v26.12.4` + `wsq.dylib v1.0.3`):
+
+| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | 40-Layer Mean KL ↓ | Prose / Code PPL | Live Verify (`v1.0.3`) |
+| :--- | :--- | ---: | ---: | :--- | :---: | ---: |
+| [`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T2`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T2) | `T2` (`3.15b` / `4.05b`) | 31.5 GB | **~19.5 GiB** | **0.076** | `8.91` / `2.16` | **172.3 t/s** |
+| [`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T1`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | **~18.7 GiB** | **0.118** | `9.17` / `2.17` | **163.2 t/s** |
+| [`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T0`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **~15.4 GiB** | **0.199** | `9.61` / `2.15` | **160.6 t/s** |
+
+### Qwen4-35B-A3B **WSQ-Cal** ([HF Collection](https://huggingface.co/collections/thelogicalgate/qwen4-35b-a3b-wsq-cal-6b1f3c73f5980c9eeda4cd46) · *Calibrated Base Qwen4 — Lowest KL & #1 Overall Score* · from [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B))
 
 Calibrated WSQ cuts held-out 40-layer KL divergence by **13%–23%** vs data-free WSQ using the **exact same `wsq.dylib`** plugin (`100%` wire-compatible, zero runtime overhead). On `wsq.dylib v1.0.3`, 16K prefill reaches **`2,732–2,896 t/s`** and 16K decode reaches **`188–191 t/s`**:
 
@@ -149,7 +172,7 @@ Calibrated WSQ cuts held-out 40-layer KL divergence by **13%–23%** vs data-fre
 | [`thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T1`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T1) | `T1` (`2.65b` / `3.59b`) | 29.4 GB | **16.9 GiB** | **0.119** *(−18%)* | **101.4%** (`+1.3 pp`) | **2,831 t/s** |
 | [`thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T0`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **15.5 GiB** | **0.197** *(−13%)* | **100.5%** (`+0.5 pp`) | **2,732 t/s** |
 
-### Swift-Qwen4-35B-A3B ([HF Collection](https://huggingface.co/collections/thelogicalgate/swift-qwen4-35b-a3b-wsq-6b1ddb44badee1f41629cb20) · from [`ukisai/Swift-Qwen4-35B-A3B`](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B))
+### Swift-Qwen4-35B-A3B — Data-Free WSQ ([HF Collection](https://huggingface.co/collections/thelogicalgate/swift-qwen4-35b-a3b-wsq-6b1ddb44badee1f41629cb20) · from [`ukisai/Swift-Qwen4-35B-A3B`](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B))
 
 | Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | Quality Retained (vs MLX 8-bit) | 1-Slot Decode | 16K Prefill |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -157,7 +180,7 @@ Calibrated WSQ cuts held-out 40-layer KL divergence by **13%–23%** vs data-fre
 | [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T1`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | 18.7 GiB | **98.9%** (`-1.0 pp`) | **154 tok/s** *(243 w/ GPU PLE)* | 2,861 t/s |
 | [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T0`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **15.4 GiB** | **98.9%** (`-1.0 pp`) | **150 tok/s** *(245 w/ GPU PLE)* | 2,649 t/s |
 
-### Qwen4-35B-A3B ([HF Collection](https://huggingface.co/collections/thelogicalgate/qwen4-35b-a3b-wsq-6b1de5878764a3cd46683b9f) · from [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B))
+### Qwen4-35B-A3B — Data-Free WSQ ([HF Collection](https://huggingface.co/collections/thelogicalgate/qwen4-35b-a3b-wsq-6b1de5878764a3cd46683b9f) · from [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B))
 
 | Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | Quality Retained (vs MLX 8-bit) | 1-Slot Decode | 16K Prefill |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -165,7 +188,7 @@ Calibrated WSQ cuts held-out 40-layer KL divergence by **13%–23%** vs data-fre
 | [`thelogicalgate/Qwen4-35B-A3B-WSQ-T1`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | 17.4 GiB | **102.2%** (`+2.1 pp`) | **146 tok/s** *(182 w/ GPU PLE)* | 2,719 t/s |
 | [`thelogicalgate/Qwen4-35B-A3B-WSQ-T0`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **15.4 GiB** | **100.2%** (`+0.2 pp`) | **163 tok/s** | 2,857 t/s |
 
-### ThinkingCap-Qwen4-35B-A3B ([HF Collection](https://huggingface.co/collections/thelogicalgate/thinkingcap-qwen4-35b-a3b-wsq-6b1ee2e3d06e23bd2afe3c01) · from [`bottlecapai/ThinkingCap-Qwen4-35B-A3B`](https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B))
+### ThinkingCap-Qwen4-35B-A3B — Data-Free WSQ ([HF Collection](https://huggingface.co/collections/thelogicalgate/thinkingcap-qwen4-35b-a3b-wsq-6b1ee2e3d06e23bd2afe3c01) · from [`bottlecapai/ThinkingCap-Qwen4-35B-A3B`](https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B))
 
 Bottlecap AI's shorter-thinking `Qwen4-35B-A3B` variant (full BF16 Vision + 8-bit MTP included, live-verified on `MLX-Serve v26.12.4`):
 
