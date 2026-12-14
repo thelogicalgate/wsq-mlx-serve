@@ -139,7 +139,7 @@ mlx-serve run thelogicalgate/Qwen4-35B-A3B-WSQ-T1
 
 All packs include the full **BF16 Vision encoder** (`+0.89 GB` disk / `+0.83 GiB` RAM; optional `--no-vision` toggle), ship with native **8-bit MTP draft heads**, and are licensed **Apache-2.0** (derived from official upstream weights).
 
-### Qwen4-35B-A3B **WSQ-Cal** *(Calibrated — Lowest KL & #1 Overall Score · from [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B))*
+### Qwen4-35B-A3B **WSQ-Cal** ([HF Collection](https://huggingface.co/collections/thelogicalgate/qwen4-35b-a3b-wsq-cal-6b1f3c73f5980c9eeda4cd46) · *Calibrated — Lowest KL & #1 Overall Score* · from [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B))
 
 Calibrated WSQ cuts held-out 40-layer KL divergence by **13%–23%** vs data-free WSQ using the **exact same `wsq.dylib`** plugin (`100%` wire-compatible, zero runtime overhead). On `wsq.dylib v1.0.3`, 16K prefill reaches **`2,732–2,896 t/s`** and 16K decode reaches **`188–191 t/s`**:
 
