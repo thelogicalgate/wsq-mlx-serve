@@ -37,13 +37,16 @@ otool -tV wsq.dylib | grep -i '\bsvc\b' | wc -l
 
 ---
 
-## Automated Setup with an AI Coding Agent
+## Automated Setup or Upgrade with an AI Coding Agent
 
-Point any AI coding agent (Claude Code, Antigravity, Cursor, Codex, OpenCode, etc.) at this repo with:
+Point any AI coding agent (Claude Code, Antigravity, Cursor, Codex, OpenCode, etc.) at this repo:
 
-> *"Follow `https://github.com/thelogicalgate/wsq-mlx-serve/blob/main/AGENT_INSTALL.md` to check which WSQ tier (`T0`/`T1`/`T2`) fits my Mac best, verify and install `wsq.dylib`, download the model, and smoke-test it."*
+- **Fresh setup (plugin + best model for your Mac):**
+  > *"Follow `https://github.com/thelogicalgate/wsq-mlx-serve/blob/main/AGENT_INSTALL.md` to check which WSQ tier (`T0`/`T1`/`T2`) fits my Mac best, verify and install `wsq.dylib`, download the model, and smoke-test it."*
+- **Update `wsq.dylib` only (already have WSQ models installed):**
+  > *"Follow `https://github.com/thelogicalgate/wsq-mlx-serve/blob/main/AGENTS.md` to verify and update my `wsq.dylib` plugin to the latest release for my MLX-Serve version (plugin only, no model downloads)."*
 
-The agent instructions live in **[AGENT_INSTALL.md](AGENT_INSTALL.md)** (and **[AGENTS.md](AGENTS.md)**). The agent will inspect your Mac's RAM and `MLX-Serve` version, pick the right tier, verify the SHA-256 and imports of `wsq.dylib`, ask for your confirmation before installing the binary, pull the matching Hugging Face pack, and verify it end-to-end.
+The agent instructions live in **[AGENT_INSTALL.md](AGENT_INSTALL.md)** and **[AGENTS.md](AGENTS.md)**. The agent will check your `MLX-Serve` version, verify the SHA-256 and imports of `wsq.dylib`, ask for your confirmation before installing the binary, and either upgrade the plugin in place or complete a full model setup.
 
 ---
 

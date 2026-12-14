@@ -1,12 +1,31 @@
 # Automated Agent Setup Guide (`wsq-mlx-serve`)
 
-This file is written for AI coding agents (Claude Code, Antigravity, Cursor, Codex, OpenCode, etc.) helping a user install the **`wsq.dylib`** quantization plugin and the best **WSQ Qwen4 / Swift-Qwen4** model for their Mac.
+This file is written for AI coding agents (Claude Code, Antigravity, Cursor, Codex, OpenCode, etc.) helping a user install or upgrade the **`wsq.dylib`** quantization plugin and (optionally) download the best **WSQ Qwen4 / Swift-Qwen4** model for their Mac.
 
-Follow these steps in order. **Never skip Step 3 (verification & explicit user consent before installing a compiled binary).**
+**Never skip verification & explicit user consent before installing a compiled binary.**
 
 ---
 
-## Step 1 — Inspect the User's Mac & `MLX-Serve` Install
+## Fast Path — Upgrade `wsq.dylib` Only (Existing WSQ Users)
+
+If the user already has WSQ / WSQ-Cal models downloaded and only asks to **update `wsq.dylib`** (all existing WSQ & WSQ-Cal checkpoints stay 100% compatible — **zero model re-downloads needed**):
+
+1. Check architecture (`uname -m` must be `arm64`), `MLX-Serve` version, and currently installed plugin hash:
+   ```bash
+   uname -m
+   MLX_SERVE=$(command -v mlx-serve || echo "/Applications/MLX-Serve.app/Contents/MacOS/mlx-serve")
+   "$MLX_SERVE" --version
+   shasum -a 256 ~/.mlx-serve/plugins/wsq.dylib 2>/dev/null || echo "NOT_INSTALLED"
+   ```
+2. Run **Step 3** below to match the latest release tag for their `MLX-Serve` version (`v1.0.4-mlx-serve-26.12.4` or `v1.0.4-mlx-serve-26.12.2`, or dynamically resolve newer tags):
+   - If `~/.mlx-serve/plugins/wsq.dylib` already matches `EXPECTED_SHA`, tell the user they are already on the latest `wsq.dylib` and **stop**.
+   - Otherwise download to `/tmp/wsq.dylib`, verify `SHA-256`, `otool -L`, `nm -u`, and `0` raw `svc` syscalls, and **ask the user for explicit confirmation** before installing.
+3. Once confirmed, run **Step 4** (`plugin install /tmp/wsq.dylib --yes`, `plugin check ~/.mlx-serve/plugins/wsq.dylib`, delete `/tmp/wsq.dylib`, verify `~/.mlx-serve/plugins.json` has `"enabled": true`).
+4. Skip Steps 2 and 5 (no model downloads needed) and tell the user to **restart `MLX-Serve`** to activate the updated `wsq.dylib`.
+
+---
+
+## Step 1 — Inspect the User's Mac & `MLX-Serve` Install (Fresh Setup)
 
 Run these read-only checks first:
 
