@@ -15,8 +15,8 @@ WSQ brings 35B MoE models like **Qwen4-35B-A3B** and **Swift-Qwen4-35B-A3B** cle
 
 | MLX-Serve Version | GitHub Release | `wsq.dylib` SHA-256 | Notes |
 | :--- | :--- | :--- | :--- |
-| **`v26.12.4`** *(Latest)* | [`v1.0.3-mlx-serve-26.12.4`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.3-mlx-serve-26.12.4) | `b8d72fec37bd8e8f0b2945b937a8fead5a7a0c2ea3d8426c1810a6b3095f40ab` | Portable MSL 3.0+ (M1–M5) + vectorized prefill & sorted MoE pipeline (`+36–66%` faster 16K prefill vs `v1.0.2`; `kit-26.12.4`) |
-| **`v26.12.2`** | [`v1.0.3-mlx-serve-26.12.2`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.3-mlx-serve-26.12.2) | `bce74367b77d2b164473b1dfedd1eede3c79fd51f1a22825d2d00d2ee20f98e7` | Portable MSL 3.0+ + `v1.0.3` speedups (`kit-26.12.2`; prior `v1.0.0` [VirusTotal `0 / 47` clean](https://www.virustotal.com/gui/file/78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15)) |
+| **`v26.12.4`** *(Latest)* | [`v1.0.4-mlx-serve-26.12.4`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.4-mlx-serve-26.12.4) | `263e6918be8586239002cb1dfd711b362d64824a477ef4695eb7ed7e25b96de0` | Universal M1–M5: M5 Metal 4.0 NAX fused prefill (`+10–31%` faster prefill up to `4,000+ tok/s`, zero temp expert bank) + faster bit-exact M1–M5 rotation & zero-copy reduction (`0.0` KL exact, drop-in upgrade; `kit-26.12.4`) |
+| **`v26.12.2`** | [`v1.0.4-mlx-serve-26.12.2`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.4-mlx-serve-26.12.2) | `fca7e2e3db31c66a53778b68b88496e4b088818c3b985c1fa4854930ead292b3` | Universal M1–M5 + `v1.0.4` M5 NAX fused prefill & M1–M5 speedups (`kit-26.12.2`; prior `v1.0.0` [VirusTotal `0 / 47` clean](https://www.virustotal.com/gui/file/78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15)) |
 
 Before installing `wsq.dylib`, you can also independently inspect the binary on your own Mac in seconds:
 
@@ -70,21 +70,21 @@ Download the release matching your `mlx-serve --version` from **[Releases](https
 **For `MLX-Serve v26.12.4` (Latest):**
 ```bash
 curl -L -o wsq.dylib \
-  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.3-mlx-serve-26.12.4/wsq.dylib
+  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.4-mlx-serve-26.12.4/wsq.dylib
 
 shasum -a 256 wsq.dylib
 # Expected:
-# b8d72fec37bd8e8f0b2945b937a8fead5a7a0c2ea3d8426c1810a6b3095f40ab  wsq.dylib
+# 263e6918be8586239002cb1dfd711b362d64824a477ef4695eb7ed7e25b96de0  wsq.dylib
 ```
 
 **For `MLX-Serve v26.12.2`:**
 ```bash
 curl -L -o wsq.dylib \
-  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.3-mlx-serve-26.12.2/wsq.dylib
+  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.4-mlx-serve-26.12.2/wsq.dylib
 
 shasum -a 256 wsq.dylib
 # Expected:
-# bce74367b77d2b164473b1dfedd1eede3c79fd51f1a22825d2d00d2ee20f98e7  wsq.dylib
+# fca7e2e3db31c66a53778b68b88496e4b088818c3b985c1fa4854930ead292b3  wsq.dylib
 ```
 
 *(If you downloaded `wsq.dylib` through Safari/Chrome instead of `curl`, clear the macOS Gatekeeper quarantine flag first:)*
@@ -134,7 +134,7 @@ mlx-serve run thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T1
 **MLX-Serve macOS App:** Open **Models → Download**, paste any Hugging Face repo ID from the tables below (e.g. `thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T1`), download, and load.
 
 > **Performance Tip (48 GB+ / 64 GB+ / 128 GB Macs):**
-> In **MLX-Serve Settings → Server**, enable **`Keep n-gram table in memory`** (or pass `--ple-gpu` on CLI). This keeps the `11.9 GiB` 4-bit n-gram table resident on GPU (`~31 GiB` total @ 64K) for **`205–245 tok/s`** code decode and **`~3,000 tok/s`** 16K prefill. Leave **KV Cache Quantization = Off** and **MTP = On (Exact)**.
+> In **MLX-Serve Settings → Server**, enable **`Keep n-gram table in memory`** (or pass `--ple-gpu` on CLI). This keeps the `11.9 GiB` 4-bit n-gram table resident on GPU (`~31 GiB` total @ 64K) for **`205–245 tok/s`** code decode and **`3,000–4,000 tok/s`** prefill on M5 Max with `wsq.dylib v1.0.4`. Leave **KV Cache Quantization = Off** and **MTP = On (Exact)**.
 
 ---
 
