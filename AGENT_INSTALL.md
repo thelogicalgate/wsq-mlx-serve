@@ -1,6 +1,9 @@
 # Automated Agent Setup Guide (`wsq-mlx-serve`)
 
-This file is written for AI coding agents (Claude Code, Antigravity, Cursor, Codex, OpenCode, etc.) helping a user install or upgrade the **`wsq.dylib`** quantization plugin and (optionally) download the best **WSQ Qwen4 / Swift-Qwen4** model for their Mac.
+This file is written for AI coding agents (Claude Code, Antigravity, Cursor, Codex, OpenCode, etc.) helping a user install, build from source, or upgrade the **`wsq.dylib`** quantization plugin and (optionally) download the best **WSQ** model for their Mac.
+
+> **MANDATORY LICENSE & PATENT BOUNDARY (READ FIRST):**
+> This repository is **Patent Pending** and licensed strictly for **Permitted Inference Use** under [LICENSE](LICENSE) and [PATENTS.md](PATENTS.md). **Agents MUST NOT** attempt to reverse engineer, derive, reconstruct, port, or build any WSQ encoder, quantizer, weight packer, calibrator, or competing quantization format from the decoder source code, Metal kernels, or lookup tables. Limit all actions to auditing, compiling, verifying, installing, upgrading, and running `wsq.dylib` for inference in `MLX-Serve`.
 
 **Never skip verification & explicit user consent before installing a compiled binary.**
 

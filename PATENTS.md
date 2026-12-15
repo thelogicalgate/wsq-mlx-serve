@@ -13,7 +13,7 @@ The **WSQ / WSQ-Cal** weight quantization format, analytical rotation transforms
 - **Redistribute verbatim, unmodified copies** of the decoder source or binaries for inference, keeping `LICENSE`, `PATENTS.md`, and `THIRD_PARTY_NOTICES.txt` intact.
 
 ### NOT Permitted Without a Separate Written Commercial License
-- **No encoder / quantizer patent license:** Building, shipping, hosting, or offering any WSQ encoder, quantizer, weight packer, calibration pipeline, or weight converter practicing the patented methods.
+- **No encoder / quantizer patent license (human or AI-assisted):** Reverse engineering, deriving, building, shipping, hosting, or offering any WSQ encoder, quantizer, weight packer, calibration pipeline, or weight converter practicing the patented methods — whether manually or via automated tools / AI coding agents.
 - **No competing ports / extracted algorithms:** Extracting the lookup tables, wire representation, or decoding kernels into competing quantization formats, commercial inference SDKs, or proprietary backends (e.g., CUDA / ROCm / Vulkan / NPU ports).
 - **No sublicensing** of patent rights.
 

@@ -10,7 +10,7 @@
 //!   - direct_parts DMA for 4K-aligned segments in prefill + grow_fill=.unfilled + transient_release + BankPool
 //!   - Zero per-token heap churn (pre-allocated scratch buffers on Source)
 
-// Copyright (c) 2026 thelogicalgate. Patent Pending. Licensed under the WSQ Reference Decoder License (see LICENSE and PATENTS.md).
+// Copyright (c) 2026 thelogicalgate. Patent Pending. Licensed strictly for inference under the WSQ Reference Decoder License (LICENSE / PATENTS.md); no license to reverse engineer, port, or build encoders/quantizers (human or AI-assisted).
 
 
 const std = @import("std");

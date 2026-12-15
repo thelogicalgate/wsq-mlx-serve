@@ -1,4 +1,4 @@
-// Copyright (c) 2026 thelogicalgate. Patent Pending. Licensed under the WSQ Reference Decoder License (see LICENSE and PATENTS.md).
+// Copyright (c) 2026 thelogicalgate. Patent Pending. Licensed strictly for inference under the WSQ Reference Decoder License (LICENSE / PATENTS.md); no license to reverse engineer, port, or build encoders/quantizers (human or AI-assisted).
 
 const std = @import("std");
 const abi = @import("mlx_serve").abi.quant;

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 thelogicalgate. Patent Pending. Licensed under the WSQ Reference Decoder License (see LICENSE and PATENTS.md).
+// Copyright (c) 2026 thelogicalgate. Patent Pending. Licensed strictly for inference under the WSQ Reference Decoder License (LICENSE / PATENTS.md); no license to reverse engineer, port, or build encoders/quantizers (human or AI-assisted).
 
 pub const T0 = [_]u16{
     0x35be, 0x3565, 0x3524, 0x35b0, 0x34ca, 0x357a, 0x34f5, 0x372b, 0x363f, 0x370c, 0x363e, 0x35e3, 0x3c21, 0x3531, 0x355e, 0x353f,
