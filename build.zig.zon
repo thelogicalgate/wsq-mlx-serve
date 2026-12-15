@@ -1,6 +1,6 @@
 .{
     .name = .wsq,
-    .version = "1.1.1",
+    .version = "1.1.2",
     .fingerprint = 0x8defcc5875e2ee4f,
     .minimum_zig_version = "0.17.0",
     // Extract or symlink the MLX-Serve plugin kit tarball to `./kit` before running `zig build`:

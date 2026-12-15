@@ -9,7 +9,7 @@ const kernels = @import("kernels.zig");
 const wsq_bank = @import("wsq_bank.zig");
 pub const config = @import("config.zig");
 
-pub const version = "1.1.1";
+pub const version = "1.1.2";
 
 pub const plugin = sdk.Plugin{ .name = "wsq", .kind = .quant };
 

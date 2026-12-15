@@ -9,7 +9,7 @@ WSQ brings 35B MoE models like **Qwen4-35B-A3B**, **Swift-Qwen4-35B-A3B**, and *
 >
 > **License & Patent Notice:** This decoder is **Patent Pending** and distributed under the **[WSQ Reference Decoder License](LICENSE)** (see **[PATENTS.md](PATENTS.md)**). You are free to inspect, audit, compile, install, and run it for **inference on WSQ-formatted weights** (including personal, research, and commercial inference in MLX-Serve). **No patent license is granted** to build, distribute, or commercially offer WSQ encoders, quantizers, weight packers, or competing formats without a separate written commercial license.
 >
-> **Compatibility:** Prebuilt `v1.1.1` releases are available for **`MLX-Serve v26.12.4`** *(Latest)* and **`MLX-Serve v26.12.2`** (`macOS arm64`, Apple Silicon), or compile directly from source against your exact MLX-Serve plugin kit.
+> **Compatibility:** Prebuilt **`v1.1.2`** releases (compiled with `-Dtarget=aarch64-macos -Dcpu=apple_m1` for universal **M1–M5** compatibility with zero M4/M5-only `FEAT_CSSC` instructions, while dynamically engaging Metal 4.0 / M5 NAX at runtime) are available for **`MLX-Serve v26.12.4`** *(Latest)* and **`MLX-Serve v26.12.2`** (`macOS arm64`, Apple Silicon), or compile directly from source against your exact MLX-Serve plugin kit.
 
 ---
 
@@ -17,8 +17,8 @@ WSQ brings 35B MoE models like **Qwen4-35B-A3B**, **Swift-Qwen4-35B-A3B**, and *
 
 | MLX-Serve Version | GitHub Release | `wsq.dylib` SHA-256 | Notes |
 | :--- | :--- | :--- | :--- |
-| **`v26.12.4`** *(Latest)* | [`v1.1.1-mlx-serve-26.12.4`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.1.1-mlx-serve-26.12.4) | `37c41c2b711a968838d114c83e7e6285aaf5bf62ce10d01838d45b1a733fbf94` | Built cleanly from public source: full Qwen4 M1–M5 / M5 NAX fused prefill + **DeepSeek-V4.1 763B hybrid GPU-LRU / NVMe 3-bank fused decode (`+20–55%` decode, `1,223 tok/s` prefill, next-layer lookahead, `0` swap)** (`kit-26.12.4`) |
-| **`v26.12.2`** | [`v1.1.1-mlx-serve-26.12.2`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.1.1-mlx-serve-26.12.2) | `c3349c22eb8f43c70a8fb947a01e0e2b395772a343f77228272e0fd6a12bb48a` | Identical `v1.1.1` public decoder source compiled against `kit-26.12.2` |
+| **`v26.12.4`** *(Latest)* | [`v1.1.2-mlx-serve-26.12.4`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.1.2-mlx-serve-26.12.4) | `83d1eab6065516ada4af13bf7c1cb2dc9f1e1055147dbdd8d64a5eab20ae2903` | **Universal M1–M5 fix (`-Dcpu=apple_m1`, fixes `SIGILL` / `FEAT_CSSC` on M1/M2/M3)** + M5 NAX fused prefill + DeepSeek-V4.1 763B 3-bank hybrid streaming (`kit-26.12.4`) |
+| **`v26.12.2`** | [`v1.1.2-mlx-serve-26.12.2`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.1.2-mlx-serve-26.12.2) | `3b0612edc91ac5539ece0bb883fe0ec4e548f3b331884a02507facff8d00c730` | Identical `v1.1.2` universal M1–M5 (`-Dcpu=apple_m1`) public decoder source compiled against `kit-26.12.2` |
 
 If you install a prebuilt release binary, inspect it locally first (or build directly from the source in this repo):
 
@@ -48,9 +48,9 @@ git clone https://github.com/thelogicalgate/wsq-mlx-serve.git
 cd wsq-mlx-serve
 ln -s ~/.mlx-serve/kit ./kit
 
-# Build optimized dylib and run MLX-free unit tests (uses the kit's Zig toolchain or Zig 0.17+)
-./kit/.zig-toolchain/zig build -Doptimize=ReleaseFast
-./kit/.zig-toolchain/zig build test
+# Build optimized portable M1-M5 dylib and run MLX-free unit tests (uses the kit's Zig toolchain or Zig 0.17+)
+./kit/.zig-toolchain/zig build -Doptimize=ReleaseFast -Dtarget=aarch64-macos -Dcpu=apple_m1
+./kit/.zig-toolchain/zig build test -Dtarget=aarch64-macos -Dcpu=apple_m1
 
 # Verify conformance and install into MLX-Serve
 /Applications/MLX-Serve.app/Contents/MacOS/mlx-serve plugin check "$PWD/zig-out/lib/libwsq.dylib"
@@ -79,21 +79,21 @@ The agent instructions live in **[AGENT_INSTALL.md](AGENT_INSTALL.md)** and **[A
 **For `MLX-Serve v26.12.4` (Latest):**
 ```bash
 curl -L -o wsq.dylib \
-  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.1.1-mlx-serve-26.12.4/wsq.dylib
+  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.1.2-mlx-serve-26.12.4/wsq.dylib
 
 shasum -a 256 wsq.dylib
 # Expected:
-# 37c41c2b711a968838d114c83e7e6285aaf5bf62ce10d01838d45b1a733fbf94  wsq.dylib
+# 83d1eab6065516ada4af13bf7c1cb2dc9f1e1055147dbdd8d64a5eab20ae2903  wsq.dylib
 ```
 
 **For `MLX-Serve v26.12.2`:**
 ```bash
 curl -L -o wsq.dylib \
-  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.1.1-mlx-serve-26.12.2/wsq.dylib
+  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.1.2-mlx-serve-26.12.2/wsq.dylib
 
 shasum -a 256 wsq.dylib
 # Expected:
-# c3349c22eb8f43c70a8fb947a01e0e2b395772a343f77228272e0fd6a12bb48a  wsq.dylib
+# 3b0612edc91ac5539ece0bb883fe0ec4e548f3b331884a02507facff8d00c730  wsq.dylib
 ```
 
 *(If you downloaded `wsq.dylib` through Safari/Chrome instead of `curl`, clear the macOS Gatekeeper quarantine flag first: `xattr -d com.apple.quarantine wsq.dylib`.)*
