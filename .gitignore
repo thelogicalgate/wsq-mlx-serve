@@ -1,2 +1,5 @@
 dist/
+kit/
+zig-out/
+.zig-cache/
 .DS_Store

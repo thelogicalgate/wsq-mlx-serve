@@ -1,13 +1,15 @@
-# WSQ Quantization Plugin for MLX-Serve
+# WSQ Reference Decoder Plugin for MLX-Serve (`Patent Pending`)
 
-Native Apple Silicon (`arm64` Metal) quantization runtime plugin (`wsq.dylib`) for **[MLX-Serve](https://github.com/ddalcu/mlx-serve)**.
+Native Apple Silicon (`arm64` Metal 3.0–4.0 / M5 NAX) quantization runtime plugin (`wsq.dylib`) and **auditable, build-from-source reference decoder** for **[MLX-Serve](https://github.com/ddalcu/mlx-serve)**.
 
-WSQ brings 35B MoE models like **Qwen4-35B-A3B** and **Swift-Qwen4-35B-A3B** cleanly onto **16 GB–24 GB Macs** at 64K context — retaining **98.9%–102.8%** of MLX 8-bit quality while outrunning native MLX 8-bit, `oQh`, and GGUF baselines.
+WSQ brings 35B MoE models like **Qwen4-35B-A3B**, **Swift-Qwen4-35B-A3B**, and **ThinkingCap-Qwen4-35B-A3B** cleanly onto **16 GB–24 GB Macs** at 64K context — retaining **98.9%–102.8%** of MLX 8-bit quality while outrunning native MLX 8-bit, `oQh`, and GGUF baselines — and scales up to **full unpruned 763B MoE models** (**DeepSeek-V4.1-Flash**, all `40 × 384` experts, `2.53 bpw`, `0.00 MB` swap) on **128 GB Macs** via hybrid GPU-LRU + async `F_NOCACHE` NVMe streaming.
 
-> **Compatibility:** Prebuilt releases available for **`MLX-Serve v26.12.4`** *(Latest)* and **`MLX-Serve v26.12.2`** (`macOS arm64`, Apple Silicon). Because MLX-Serve pins plugins to the server's exact MLX kit hash, always download the release matching your installed `MLX-Serve` version (`mlx-serve --version`).
+> **Source-Available Reference Decoder (`Patent Pending`):**
+> The full, un-obfuscated Zig + Metal decoder source code (`plugin.zig`, `config.zig`, `kernels.zig`, `lut_data.zig`, `wsq_bank.zig`) is published right in this repository so you can audit every line and compile `wsq.dylib` yourself against the official `MLX-Serve` plugin kit.
 >
-> **Important Security Notice (Compiled Binary — Install at Your Own Risk):**
-> `wsq.dylib` is distributed as a **closed-source, precompiled native `arm64` binary** (proprietary / patent-pending quantization format) and is **not** part of the open-source `CommunityServe/plugins` catalog. Native plugins run inside the `mlx-serve` process with your user permissions — **only install and run this binary at your own risk**, and verify its SHA-256 and imports below before loading it. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+> **License & Patent Notice:** This decoder is **Patent Pending** and distributed under the **[WSQ Reference Decoder License](LICENSE)** (see **[PATENTS.md](PATENTS.md)**). You are free to inspect, audit, compile, install, and run it for **inference on WSQ-formatted weights** (including personal, research, and commercial inference in MLX-Serve). **No patent license is granted** to build, distribute, or commercially offer WSQ encoders, quantizers, weight packers, or competing formats without a separate written commercial license.
+>
+> **Compatibility:** Prebuilt `v1.1.1` releases are available for **`MLX-Serve v26.12.4`** *(Latest)* and **`MLX-Serve v26.12.2`** (`macOS arm64`, Apple Silicon), or compile directly from source against your exact MLX-Serve plugin kit.
 
 ---
 
@@ -15,24 +17,44 @@ WSQ brings 35B MoE models like **Qwen4-35B-A3B** and **Swift-Qwen4-35B-A3B** cle
 
 | MLX-Serve Version | GitHub Release | `wsq.dylib` SHA-256 | Notes |
 | :--- | :--- | :--- | :--- |
-| **`v26.12.4`** *(Latest)* | [`v1.0.4-mlx-serve-26.12.4`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.4-mlx-serve-26.12.4) | `263e6918be8586239002cb1dfd711b362d64824a477ef4695eb7ed7e25b96de0` | Universal M1–M5: M5 Metal 4.0 NAX fused prefill (`+10–31%` faster prefill up to `4,000+ tok/s`, zero temp expert bank) + faster bit-exact M1–M5 rotation & zero-copy reduction (`0.0` KL exact, drop-in upgrade; `kit-26.12.4`) |
-| **`v26.12.2`** | [`v1.0.4-mlx-serve-26.12.2`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.0.4-mlx-serve-26.12.2) | `fca7e2e3db31c66a53778b68b88496e4b088818c3b985c1fa4854930ead292b3` | Universal M1–M5 + `v1.0.4` M5 NAX fused prefill & M1–M5 speedups (`kit-26.12.2`; prior `v1.0.0` [VirusTotal `0 / 47` clean](https://www.virustotal.com/gui/file/78f805b8476de41a19bdf8fe527afc3cdcfb3cc464ce355aa42ffb4362ab1c15)) |
+| **`v26.12.4`** *(Latest)* | [`v1.1.1-mlx-serve-26.12.4`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.1.1-mlx-serve-26.12.4) | `37c41c2b711a968838d114c83e7e6285aaf5bf62ce10d01838d45b1a733fbf94` | Built cleanly from public source: full Qwen4 M1–M5 / M5 NAX fused prefill + **DeepSeek-V4.1 763B hybrid GPU-LRU / NVMe 3-bank fused decode (`+20–55%` decode, `1,223 tok/s` prefill, next-layer lookahead, `0` swap)** (`kit-26.12.4`) |
+| **`v26.12.2`** | [`v1.1.1-mlx-serve-26.12.2`](https://github.com/thelogicalgate/wsq-mlx-serve/releases/tag/v1.1.1-mlx-serve-26.12.2) | `c3349c22eb8f43c70a8fb947a01e0e2b395772a343f77228272e0fd6a12bb48a` | Identical `v1.1.1` public decoder source compiled against `kit-26.12.2` |
 
-Before installing `wsq.dylib`, you can also independently inspect the binary on your own Mac in seconds:
+If you install a prebuilt release binary, inspect it locally first (or build directly from the source in this repo):
 
 ```bash
 # 1. Verify exact SHA-256 checksum (compare against the table above / SHA256SUMS.txt)
 shasum -a 256 wsq.dylib
 
-# 2. Verify linked dynamic libraries (only libSystem.B.dylib)
+# 2. Verify linked dynamic libraries (strictly /usr/lib/libSystem.B.dylib)
 otool -L wsq.dylib
 
-# 3. Verify imported symbols (strictly MLX-C math ops + malloc/free; ZERO network, filesystem, env, or exec imports)
-nm -u wsq.dylib
-
-# 4. Verify zero raw ARM64 supervisor syscalls
+# 3. Verify zero raw ARM64 supervisor syscalls
 otool -tV wsq.dylib | grep -i '\bsvc\b' | wc -l
 # Expected: 0
+```
+
+*(Note on `nm -u` in `v1.1.1`: `wsq.dylib` links only `/usr/lib/libSystem.B.dylib`. Because `v1.1.1` adds hybrid NVMe expert streaming via `mlx-serve`'s `kit.streamed.expert`, Zig 0.17's standard `std.Io.Threaded` vtable brings standard POSIX libc symbols into `nm -u` even though `wsq_bank.zig` only performs read-only `open`/`pread`/`fcntl` (`F_NOCACHE`) reads on `experts.bin`. Every line of source is in this repository so you can verify and compile from source yourself.)*
+
+---
+
+## Build From Source (Recommended for Maximum Transparency)
+
+1. Download and extract the **`mlx-serve-plugin-kit`** tarball matching your installed `MLX-Serve` version (e.g., to `~/.mlx-serve/kit`).
+2. Clone this repo, symlink `./kit`, build, test, and install:
+
+```bash
+git clone https://github.com/thelogicalgate/wsq-mlx-serve.git
+cd wsq-mlx-serve
+ln -s ~/.mlx-serve/kit ./kit
+
+# Build optimized dylib and run MLX-free unit tests (uses the kit's Zig toolchain or Zig 0.17+)
+./kit/.zig-toolchain/zig build -Doptimize=ReleaseFast
+./kit/.zig-toolchain/zig build test
+
+# Verify conformance and install into MLX-Serve
+/Applications/MLX-Serve.app/Contents/MacOS/mlx-serve plugin check "$PWD/zig-out/lib/libwsq.dylib"
+/Applications/MLX-Serve.app/Contents/MacOS/mlx-serve plugin install "$PWD/zig-out/lib/libwsq.dylib" --yes
 ```
 
 ---
@@ -42,65 +64,44 @@ otool -tV wsq.dylib | grep -i '\bsvc\b' | wc -l
 Point any AI coding agent (Claude Code, Antigravity, Cursor, Codex, OpenCode, etc.) at this repo:
 
 - **Fresh setup (plugin + best model for your Mac):**
-  > *"Follow `https://github.com/thelogicalgate/wsq-mlx-serve/blob/main/AGENT_INSTALL.md` to check which WSQ tier (`T0`/`T1`/`T2`) fits my Mac best, verify and install `wsq.dylib`, download the model, and smoke-test it."*
+  > *"Follow `https://github.com/thelogicalgate/wsq-mlx-serve/blob/main/AGENT_INSTALL.md` to check which WSQ model fits my Mac best, verify and install `wsq.dylib` (prebuilt or built from source), download the model, and smoke-test it."*
 - **Update `wsq.dylib` only (already have WSQ models installed):**
   > *"Follow `https://github.com/thelogicalgate/wsq-mlx-serve/blob/main/AGENTS.md` to verify and update my `wsq.dylib` plugin to the latest release for my MLX-Serve version (plugin only, no model downloads)."*
 
-The agent instructions live in **[AGENT_INSTALL.md](AGENT_INSTALL.md)** and **[AGENTS.md](AGENTS.md)**. The agent will check your `MLX-Serve` version, verify the SHA-256 and imports of `wsq.dylib`, ask for your confirmation before installing the binary, and either upgrade the plugin in place or complete a full model setup.
+The agent instructions live in **[AGENT_INSTALL.md](AGENT_INSTALL.md)** and **[AGENTS.md](AGENTS.md)**.
 
 ---
 
-## Understanding WSQ Tiers (`T0`, `T1`, `T2` → Bits)
-
-Every WSQ Qwen4 / Swift-Qwen4 pack keeps sensitive layers in high precision (**8-bit `g64`** dense attention, GDN, shared experts, `lm_head`, and native MTP draft head; exact **BF16** vision encoder, embeddings, routers, and norms; **4-bit `g32`** CPU-mmapped `ngram_table.bin`) and compresses the `120` routed MoE expert banks to one of three WSQ tiers:
-
-| Tier | MoE Bits (`bpw`) | Dense / Attention / MTP | Effective Trunk `bpw` | Disk Size | Active RAM @ 64K* | Best For |
-| :--- | :---: | :---: | :---: | ---: | ---: | :--- |
-| **`WSQ-T0`** | **2.15-bit** | 8-bit (`g64`) | **3.13 bpw** | `27.4 GB` | **`15.4 GiB`** *(+0.83 w/ Vision)* | Smallest footprint — fits **16 GB–24 GB Macs**, beats MLX 2-bit in size, speed, and quality |
-| **`WSQ-T1`** | **2.65-bit** | 8-bit (`g64`) | **3.59 bpw** | `29.5 GB` | **`17.4–18.7 GiB`** *(+0.83 w/ Vision)* | Best all-around balance — fits **24 GB Macs** with near-lossless accuracy |
-| **`WSQ-T2`** | **3.15-bit** | 8-bit (`g64`) | **4.05 bpw** | `31.5 GB` | **`19.1–19.5 GiB`** *(+0.83 w/ Vision)* | Maximum quality — matches/beats MLX 8-bit (`100.1%–101.5%`) at half the RAM and ~35% faster decode |
-
-*\*Active RAM @ 64K = measured live GPU LM weights + 64K KV cache (`--no-vision`, matching the benchmark graphics below). Loading the included BF16 vision encoder adds `0.83 GiB`; pass `--no-vision` on tight 16 GB Macs to reclaim it. The 12.8 GB (`11.9 GiB`) 4-bit n-gram table is CPU-mmapped on demand by default (0 GPU VRAM).*
-
----
-
-## How to Install `wsq.dylib` in MLX-Serve
+## How to Install Prebuilt `wsq.dylib` in MLX-Serve
 
 ### Step 1 — Download `wsq.dylib` Matching Your MLX-Serve Version and Verify SHA-256
-
-Download the release matching your `mlx-serve --version` from **[Releases](https://github.com/thelogicalgate/wsq-mlx-serve/releases)** or via Terminal:
 
 **For `MLX-Serve v26.12.4` (Latest):**
 ```bash
 curl -L -o wsq.dylib \
-  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.4-mlx-serve-26.12.4/wsq.dylib
+  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.1.1-mlx-serve-26.12.4/wsq.dylib
 
 shasum -a 256 wsq.dylib
 # Expected:
-# 263e6918be8586239002cb1dfd711b362d64824a477ef4695eb7ed7e25b96de0  wsq.dylib
+# 37c41c2b711a968838d114c83e7e6285aaf5bf62ce10d01838d45b1a733fbf94  wsq.dylib
 ```
 
 **For `MLX-Serve v26.12.2`:**
 ```bash
 curl -L -o wsq.dylib \
-  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.0.4-mlx-serve-26.12.2/wsq.dylib
+  https://github.com/thelogicalgate/wsq-mlx-serve/releases/download/v1.1.1-mlx-serve-26.12.2/wsq.dylib
 
 shasum -a 256 wsq.dylib
 # Expected:
-# fca7e2e3db31c66a53778b68b88496e4b088818c3b985c1fa4854930ead292b3  wsq.dylib
+# c3349c22eb8f43c70a8fb947a01e0e2b395772a343f77228272e0fd6a12bb48a  wsq.dylib
 ```
 
-*(If you downloaded `wsq.dylib` through Safari/Chrome instead of `curl`, clear the macOS Gatekeeper quarantine flag first:)*
-```bash
-xattr -d com.apple.quarantine wsq.dylib
-```
+*(If you downloaded `wsq.dylib` through Safari/Chrome instead of `curl`, clear the macOS Gatekeeper quarantine flag first: `xattr -d com.apple.quarantine wsq.dylib`.)*
 
 ### Step 2 — Install & Verify the Plugin
 
-Run the MLX-Serve CLI bundled inside `MLX-Serve.app` (or `mlx-serve` if it is on your `PATH`):
-
 ```bash
-/Applications/MLX-Serve.app/Contents/MacOS/mlx-serve plugin install ./wsq.dylib --yes
+/Applications/MLX-Serve.app/Contents/MacOS/mlx-serve plugin install "$PWD/wsq.dylib" --yes
 /Applications/MLX-Serve.app/Contents/MacOS/mlx-serve plugin check ~/.mlx-serve/plugins/wsq.dylib
 ```
 
@@ -111,101 +112,84 @@ wsq (quant) passes the conformance suite
 
 ### Step 3 — Enable Third-Party Plugins & Restart MLX-Serve
 
-- **In the MLX-Serve macOS App:** Open **Settings → Plugins**, toggle **Enable third-party plugins** ON, and restart the server/app.
-- **Or via Terminal:** Ensure `~/.mlx-serve/plugins.json` contains:
-  ```json
-  {
-    "enabled": true
-  }
-  ```
-  Then restart `MLX-Serve`.
+- **In the MLX-Serve macOS App:** Open **Settings → Plugins**, toggle **Enable third-party plugins** ON, and restart the app.
+- **Or via Terminal:** Ensure `~/.mlx-serve/plugins.json` contains `{"enabled": true}` and restart `MLX-Serve`.
 
 ### Step 4 — Pull & Run a WSQ Model
 
-**CLI:**
 ```bash
-# Swift-Qwen4 WSQ-Cal (recommended — faster thinking + calibrated accuracy)
+# 16 GB–48 GB+ Macs — Swift-Qwen4 WSQ-Cal (faster thinking + calibrated accuracy)
 mlx-serve run thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T1
 
-# ThinkingCap-Qwen4 WSQ-Cal (shorter thinking + calibrated accuracy)
-mlx-serve run thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T1
-
-# Or base Qwen4-35B-A3B WSQ-Cal
-mlx-serve run thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T1
+# 128 GB Macs — Full-384 763B DeepSeek-V4.1-Flash WSQ-Cal-Mix (zero expert pruning, 0 swap)
+mlx-serve run thelogicalgate/DeepSeek-V4.1-Flash-1214-Uncensored-WSQ-Cal-Mix
 ```
 
-**MLX-Serve macOS App:** Open **Models → Download**, paste any Hugging Face repo ID from the tables below (e.g. `thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T1`), download, and load.
+> **Performance Tips:**
+> - **Qwen4 on 48 GB+ Macs:** Enable **`Keep n-gram table in memory`** (`--ple-gpu`) for **`205–245 tok/s`** decode and **`3,000–3,440 tok/s`** NAX prefill on M5 Max. Leave **KV Cache Quantization = Off** and **MTP = On (Exact)**.
+> - **DeepSeek-V4.1 763B on 128 GB Macs:** Raise macOS's Metal wired limit (`sudo sysctl iogpu.wired_limit_mb=114688`) so MLX-Serve pins ~`145–165/384` hot expert rows in GPU VRAM with `0.00 MB` swap, and load DeepSeek solo (no other models resident).
 
-> **Performance Tip (48 GB+ / 64 GB+ / 128 GB Macs):**
-> In **MLX-Serve Settings → Server**, enable **`Keep n-gram table in memory`** (or pass `--ple-gpu` on CLI). This keeps the `11.9 GiB` 4-bit n-gram table resident on GPU (`~31 GiB` total @ 64K) for **`205–245 tok/s`** code decode and **`3,000–4,000 tok/s`** prefill on M5 Max with `wsq.dylib v1.0.4`. Leave **KV Cache Quantization = Off** and **MTP = On (Exact)**.
+---
+
+## Understanding WSQ Tiers (`T0`, `T1`, `T2` → Bits, Qwen4 Series)
+
+Every WSQ Qwen4 / Swift-Qwen4 / ThinkingCap pack keeps sensitive layers in high precision (**8-bit `g64`** dense attention, GDN, shared experts, `lm_head`, and native MTP draft head; exact **BF16** vision encoder, embeddings, routers, and norms; **4-bit `g32`** CPU-mmapped `ngram_table.bin`) and compresses the `120` routed MoE expert banks to one of three WSQ tiers:
+
+| Tier | MoE Bits (`bpw`) | Dense / Attention / MTP | Effective Trunk `bpw` | Disk Size | Active RAM @ 64K* | Best For |
+| :--- | :---: | :---: | :---: | ---: | ---: | :--- |
+| **`WSQ-T0`** | **2.15-bit** | 8-bit (`g64`) | **3.13 bpw** | `27.4 GB` | **`15.4 GiB`** *(+0.83 w/ Vision)* | Smallest footprint — fits **16 GB–24 GB Macs**, beats MLX 2-bit in size, speed, and quality |
+| **`WSQ-T1`** | **2.65-bit** | 8-bit (`g64`) | **3.59 bpw** | `29.5 GB` | **`17.4–18.7 GiB`** *(+0.83 w/ Vision)* | Best all-around balance — fits **24 GB Macs** with near-lossless accuracy |
+| **`WSQ-T2`** | **3.15-bit** | 8-bit (`g64`) | **4.05 bpw** | `31.5 GB` | **`19.1–19.5 GiB`** *(+0.83 w/ Vision)* | Maximum quality — matches/beats MLX 8-bit (`100.1%–102.8%`) at half the RAM and faster decode |
+
+*\*Active RAM @ 64K = measured live GPU LM weights + 64K KV cache (`--no-vision`, matching the benchmark graphics below). Loading the included BF16 vision encoder adds `0.83 GiB`; pass `--no-vision` on tight 16 GB Macs to reclaim it. DeepSeek-V4.1 uses mixed-precision **`WSQ-Cal-Mix` (`2.53 bpw` avg across all 384 experts)** rather than fixed `T0/T1/T2` tiers.*
 
 ---
 
 ## Available Models on Hugging Face
 
-All packs include the full **BF16 Vision encoder** (`+0.89 GB` disk / `+0.83 GiB` RAM; optional `--no-vision` toggle), ship with native **8-bit MTP draft heads**, and are licensed **Apache-2.0** (derived from official upstream weights).
+### DeepSeek-V4.1-Flash (763B) — **WSQ-Cal-Mix** (*Full-384, Zero Expert Pruning* · from [`OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored`](https://huggingface.co/OpenUncensored/DeepSeek-V4.1-Flash-1214-Uncensored))
 
-### Swift-Qwen4-35B-A3B **WSQ-Cal** ([HF Collection](https://huggingface.co/collections/thelogicalgate/swift-qwen4-35b-a3b-wsq-cal-6b1f6eea9ee03ab1882b6989) · *Recommended — Faster Thinking + Calibrated* · from [`ukisai/Swift-Qwen4-35B-A3B`](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B))
+Requires **`wsq.dylib v1.1.0+`** (recommended **`v1.1.1`**). Preserves **all `40 × 384` routed experts** (`161.65 GiB`, `2.53 bpw` calibrated mixed precision), lossless **MXFP8** attention/shared, lossless **BF16** Vision, **3-stage DSpark**, and lossless **Engram** (`188.85 GiB`, `0 GB` VRAM) with **`0.00 MB` swap on a 128 GB Mac**:
 
-Model-specific activation calibration on `ukisai/Swift-Qwen4-35B-A3B` cuts 40-layer held-out KL divergence by **16.9%** on `T2` (**−40.2%** on Code) with zero speed penalty on `wsq.dylib v1.0.3`:
+| Model Repo | Precision | Experts / Disk | Official 763B Code KLD | Overall 40L KLD (9,198 tok) | `v1.1.1` Prefill (19K) | `v1.1.1` Decode |
+| :--- | :--- | :--- | :---: | :---: | ---: | ---: |
+| [`thelogicalgate/DeepSeek-V4.1-Flash-1214-Uncensored-WSQ-Cal-Mix`](https://huggingface.co/thelogicalgate/DeepSeek-V4.1-Flash-1214-Uncensored-WSQ-Cal-Mix) | `WSQ-Cal-Mix` (`2.53 bpw`) | `384/384` (`161.7 GiB` MoE · `~369 GiB` total) | **`0.0567`** (`93.31%` Top-1) | **`0.1174`** (`0.0037` med · `91.23%` Top-1) | **`1,223 tok/s`** | **`25–31 tok/s`** (`123 ms/rd`) |
 
-| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | 40-Layer Mean KL ↓ | Prose / Code PPL | Live Verify (`v1.0.3`) |
+### Swift-Qwen4-35B-A3B **WSQ-Cal** ([HF Collection](https://huggingface.co/collections/thelogicalgate/swift-qwen4-35b-a3b-wsq-cal-6b1f6eea9ee03ab1882b6989) · *Recommended 35B* · from [`ukisai/Swift-Qwen4-35B-A3B`](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B))
+
+| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | 40-Layer Mean KL ↓ | Prose / Code PPL | Live Verify |
 | :--- | :--- | ---: | ---: | :--- | :---: | ---: |
 | [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T2`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T2) | `T2` (`3.15b` / `4.05b`) | 31.5 GB | **19.5 GiB** | **0.067** *(−16.9% vs `0.081`)* | `8.66` / `2.15` | **218.5 t/s** |
 | [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T1`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | **18.7 GiB** | **0.110** | `8.86` / `2.15` | **227.1 t/s** |
 | [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T0`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-Cal-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **15.4 GiB** | **0.179** | `9.24` / `2.16` | **265.5 t/s** |
 
-### ThinkingCap-Qwen4-35B-A3B **WSQ-Cal** ([HF Collection](https://huggingface.co/collections/thelogicalgate/thinkingcap-qwen4-35b-a3b-wsq-cal-6b1f87b112c6bd26d19a443a) · *Shorter Thinking + Calibrated* · from [`bottlecapai/ThinkingCap-Qwen4-35B-A3B`](https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B))
+### ThinkingCap-Qwen4-35B-A3B **WSQ-Cal** ([HF Collection](https://huggingface.co/collections/thelogicalgate/thinkingcap-qwen4-35b-a3b-wsq-cal-6b1f87b112c6bd26d19a443a) · from [`bottlecapai/ThinkingCap-Qwen4-35B-A3B`](https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B))
 
-Model-specific activation calibration directly on Bottlecap AI's shorter-thinking `ThinkingCap-Qwen4-35B-A3B` (full BF16 Vision + 8-bit MTP included, live-verified on `MLX-Serve v26.12.4` + `wsq.dylib v1.0.3`):
-
-| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | 40-Layer Mean KL ↓ | Prose / Code PPL | Live Verify (`v1.0.3`) |
+| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | 40-Layer Mean KL ↓ | Prose / Code PPL | Live Verify |
 | :--- | :--- | ---: | ---: | :--- | :---: | ---: |
 | [`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T2`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T2) | `T2` (`3.15b` / `4.05b`) | 31.5 GB | **~19.5 GiB** | **0.076** | `8.91` / `2.16` | **172.3 t/s** |
 | [`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T1`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | **~18.7 GiB** | **0.118** | `9.17` / `2.17` | **163.2 t/s** |
 | [`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T0`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-Cal-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **~15.4 GiB** | **0.199** | `9.61` / `2.15` | **160.6 t/s** |
 
-### Qwen4-35B-A3B **WSQ-Cal** ([HF Collection](https://huggingface.co/collections/thelogicalgate/qwen4-35b-a3b-wsq-cal-6b1f3c73f5980c9eeda4cd46) · *Calibrated Base Qwen4 — Lowest KL & #1 Overall Score* · from [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B))
+### Qwen4-35B-A3B **WSQ-Cal** ([HF Collection](https://huggingface.co/collections/thelogicalgate/qwen4-35b-a3b-wsq-cal-6b1f3c73f5980c9eeda4cd46) · *Lowest KL & #1 Overall Score* · from [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B))
 
-Calibrated WSQ cuts held-out 40-layer KL divergence by **13%–23%** vs data-free WSQ using the **exact same `wsq.dylib`** plugin (`100%` wire-compatible, zero runtime overhead). On `wsq.dylib v1.0.3`, 16K prefill reaches **`2,732–2,896 t/s`** and 16K decode reaches **`188–191 t/s`**:
-
-| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | Mean KL ↓ | Quality Retained (vs MLX 8-bit) | 16K Prefill (`v1.0.3`) |
+| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | Mean KL ↓ | Quality Retained (vs MLX 8-bit) | 16K Prefill |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
 | [`thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T2`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T2) | `T2` (`3.15b` / `4.05b`) | 31.5 GB | **19.5 GiB** | **0.071** *(−23%)* | **102.8%** (`+2.6 pp`, #1 overall) | **2,896 t/s** |
 | [`thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T1`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T1) | `T1` (`2.65b` / `3.59b`) | 29.4 GB | **16.9 GiB** | **0.119** *(−18%)* | **101.4%** (`+1.3 pp`) | **2,831 t/s** |
 | [`thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T0`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-Cal-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **15.5 GiB** | **0.197** *(−13%)* | **100.5%** (`+0.5 pp`) | **2,732 t/s** |
 
-### Swift-Qwen4-35B-A3B — Data-Free WSQ ([HF Collection](https://huggingface.co/collections/thelogicalgate/swift-qwen4-35b-a3b-wsq-6b1ddb44badee1f41629cb20) · from [`ukisai/Swift-Qwen4-35B-A3B`](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B))
-
-| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | Quality Retained (vs MLX 8-bit) | 1-Slot Decode | 16K Prefill |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T2`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T2) | `T2` (`3.15b` / `4.05b`) | 31.5 GB | 19.5 GiB | **100.1%** (`+0.1 pp`) | **157 tok/s** *(233 w/ GPU PLE)* | 2,872 t/s |
-| [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T1`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | 18.7 GiB | **98.9%** (`-1.0 pp`) | **154 tok/s** *(243 w/ GPU PLE)* | 2,861 t/s |
-| [`thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T0`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **15.4 GiB** | **98.9%** (`-1.0 pp`) | **150 tok/s** *(245 w/ GPU PLE)* | 2,649 t/s |
-
-### Qwen4-35B-A3B — Data-Free WSQ ([HF Collection](https://huggingface.co/collections/thelogicalgate/qwen4-35b-a3b-wsq-6b1de5878764a3cd46683b9f) · from [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B))
-
-| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | Quality Retained (vs MLX 8-bit) | 1-Slot Decode | 16K Prefill |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| [`thelogicalgate/Qwen4-35B-A3B-WSQ-T2`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T2) | `T2` (`3.15b` / `4.05b`) | 31.5 GB | 19.1 GiB | **101.5%** (`+1.4 pp`) | **167 tok/s** | 2,893 t/s |
-| [`thelogicalgate/Qwen4-35B-A3B-WSQ-T1`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | 17.4 GiB | **102.2%** (`+2.1 pp`) | **146 tok/s** *(182 w/ GPU PLE)* | 2,719 t/s |
-| [`thelogicalgate/Qwen4-35B-A3B-WSQ-T0`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **15.4 GiB** | **100.2%** (`+0.2 pp`) | **163 tok/s** | 2,857 t/s |
-
-### ThinkingCap-Qwen4-35B-A3B — Data-Free WSQ ([HF Collection](https://huggingface.co/collections/thelogicalgate/thinkingcap-qwen4-35b-a3b-wsq-6b1ee2e3d06e23bd2afe3c01) · from [`bottlecapai/ThinkingCap-Qwen4-35B-A3B`](https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B))
-
-Bottlecap AI's shorter-thinking `Qwen4-35B-A3B` variant (full BF16 Vision + 8-bit MTP included, live-verified on `MLX-Serve v26.12.4`):
-
-| Model Repo | Tier (`MoE` / `Eff`) | Disk | Active RAM @ 64K* | Hardware Target |
-| :--- | :--- | ---: | ---: | :--- |
-| [`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T2`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T2) | `T2` (`3.15b` / `4.05b`) | 31.5 GB | `~19.1–19.5 GiB` | 24 GB–32 GB+ Macs (max accuracy) |
-| [`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T1`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T1) | `T1` (`2.65b` / `3.59b`) | 29.5 GB | `~17.4–18.7 GiB` | 24 GB Macs (best balance) |
-| [`thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T0`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T0) | `T0` (`2.15b` / `3.13b`) | 27.4 GB | **`~15.4 GiB`** | 16 GB–24 GB Macs (smallest footprint) |
+### Data-Free WSQ Collections
+- **Swift-Qwen4-35B-A3B WSQ:** [`T2`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T2) · [`T1`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T1) · [`T0`](https://huggingface.co/thelogicalgate/Swift-Qwen4-35B-A3B-WSQ-T0) ([Collection](https://huggingface.co/collections/thelogicalgate/swift-qwen4-35b-a3b-wsq-6b1ddb44badee1f41629cb20))
+- **Qwen4-35B-A3B WSQ:** [`T2`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T2) · [`T1`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T1) · [`T0`](https://huggingface.co/thelogicalgate/Qwen4-35B-A3B-WSQ-T0) ([Collection](https://huggingface.co/collections/thelogicalgate/qwen4-35b-a3b-wsq-6b1de5878764a3cd46683b9f))
+- **ThinkingCap-Qwen4-35B-A3B WSQ:** [`T2`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T2) · [`T1`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T1) · [`T0`](https://huggingface.co/thelogicalgate/ThinkingCap-Qwen4-35B-A3B-WSQ-T0) ([Collection](https://huggingface.co/collections/thelogicalgate/thinkingcap-qwen4-35b-a3b-wsq-6b1ee2e3d06e23bd2afe3c01))
 
 ---
 
 ## Live Measured Benchmarks (Apple M5 Max 40-GPU, 128 GB)
 
-All models evaluated live across **376 graded items** (`HumanEval`, `GSM8K`, `MMLU-Pro`, `ARC-Challenge`, `NIAH-16K`, `ToolCall JSON`) at `temp=0.0`, `effort=low`, head-to-head against native MLX affine (8/4/3/2-bit) on `MLX-Serve v26.12.2` and GGUF quants on `llama.cpp 1.1.1` Metal:
+### DeepSeek-V4.1-Flash (763B Full-384) — WSQ-Cal-Mix & `wsq.dylib v1.1.1`
+![DeepSeek-V4.1-Flash 763B WSQ-Cal-Mix Benchmark](assets/benchmark_dsv41_wsq_cal_mix.png)
 
 ### Qwen4-35B-A3B — WSQ & WSQ-Cal vs oQh / oQ4e
 ![Qwen4-35B-A3B WSQ & WSQ-Cal vs oQh / oQ4e](assets/wsq_cal_vs_oqh_qwen4.png)
@@ -220,8 +204,8 @@ All models evaluated live across **376 graded items** (`HumanEval`, `GSM8K`, `MM
 
 ## Troubleshooting
 
-- **`[qwen4] wsq: 0 trunk linears on the quant plugin` or `weight prefix: ... — using the checkpoint's` in logs:** Both lines are **100% normal and expected**. Dense trunk projections (attention, shared expert, embeddings, `lm_head`) intentionally stay native 8-bit MLX for accuracy; only the 120 MoE expert banks (`40 layers × 3 × 256 experts`, >91% of the trunk) are WSQ-quantized and bind automatically to `wsq.dylib` on the next step.
-- **`mlx-serve plugin check wsq.dylib --model <dir>` says `it does not claim the pack`:** Run `mlx-serve plugin check ~/.mlx-serve/plugins/wsq.dylib` **without `--model`**. The `--model` flag only checks the top-level dense-trunk `quantization` field (`8-bit affine`), not the WSQ MoE metadata.
-- **`MLX-Serve` refuses to load `wsq.dylib` after an app update:** MLX-Serve checks the plugin's `mlx.version` ABI pin on startup. Check the [Releases page](https://github.com/thelogicalgate/wsq-mlx-serve/releases) for an updated `wsq.dylib` matching your MLX-Serve version and re-run `mlx-serve plugin install ./wsq.dylib --yes`.
-- **`gather_mm` shape mismatch error on load:** This means `wsq.dylib` was not loaded for that invocation. Confirm `~/.mlx-serve/plugins.json` has `{"enabled": true}`, confirm the `wsq.dylib` release tag matches your `mlx-serve --version`, and run via the `MLX-Serve.app` GUI or `mlx-serve --serve` (offline CLI `--prompt` mode skips loading plugins).
+- **`[qwen4] wsq: 0 trunk linears on the quant plugin` or `weight prefix: ... — using the checkpoint's` in logs:** Both lines are **100% normal and expected**. Dense trunk projections stay native 8-bit MLX for accuracy; only the 120 MoE expert banks bind automatically to `wsq.dylib`.
+- **`mlx-serve plugin check wsq.dylib --model <dir>` says `it does not claim the pack`:** Run `mlx-serve plugin check ~/.mlx-serve/plugins/wsq.dylib` **without `--model`** (and pass an absolute path, as macOS hardened runtime rejects relative `dlopen` paths).
+- **`MLX-Serve` refuses to load `wsq.dylib` after an app update:** MLX-Serve checks the plugin's `mlx.version` ABI pin on startup. Download the matching release tag or rebuild directly from this repo against the updated `mlx-serve-plugin-kit`.
+- **`gather_mm` shape mismatch error on load:** Confirm `~/.mlx-serve/plugins.json` has `{"enabled": true}`, confirm `wsq.dylib` matches your `mlx-serve --version`, and run via `MLX-Serve.app` or `mlx-serve --serve`.
 - **Long TTFT / timeouts in Hermes or coding agents (especially on DeepSeek-V4.1 single-slot KV resume):** On architectures where MLX-Serve uses a single-slot KV prefix cache (`deepseek_v41`, `max-concurrent=1`), **any** side request to `127.0.0.1:8000` (e.g., Hermes's auto-title JSON call or concurrent `background_review` skill/memory fork) wipes the live session's KV cache and forces a full cold re-prefill on every turn. In `~/.hermes/config.yaml`, set `auxiliary.title_generation.model_upgrade_enabled: false` and `auxiliary.background_review.enabled: false` (or route them to a separate provider off your local MLX-Serve endpoint), and raise `request_timeout_seconds` / `stale_timeout_seconds` (e.g. `900`) on large streamed models. Also unload other models before loading streamed packs so the GPU expert cache claims full VRAM at load time.

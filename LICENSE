@@ -1,15 +1,86 @@
-WSQ Runtime Plugin Binary License
+WSQ Reference Decoder License (Patent Pending — Inference-Only)
 Copyright (c) 2026 thelogicalgate. All rights reserved.
 
-Permission is granted to download, install, and execute the compiled `wsq.dylib`
-runtime plugin solely for running WSQ-quantized model weights with MLX-Serve on
-Apple Silicon macOS hardware.
+NOTICE: The quantization format, decoding kernels, lookup-table structures, and
+streamed execution methods implemented by this software are the subject of
+pending U.S. patent application(s) ("Patent Pending"). See PATENTS.md.
 
-No rights are granted to modify, decompile, reverse engineer, extract lookup tables
-or kernel sources from, or create derivative works of this binary, nor to redistribute
-modified copies without prior written permission.
+1. Definitions.
+   - "Licensor" means thelogicalgate and its legal successors or assigns.
+   - "Software" means the WSQ reference decoder source code, lookup tables,
+     build scripts, and prebuilt binary releases (`wsq.dylib`) distributed in
+     this repository.
+   - "WSQ Weights" means neural network model checkpoints formatted in the WSQ
+     weight or bank wire format.
+   - "Permitted Inference Use" means inspecting, auditing, compiling, installing,
+     and executing the Software solely to decode and run inference on WSQ
+     Weights (including personal, academic, research, and commercial model
+     inference using MLX-Serve or compatible inference hosts).
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+2. Limited Copyright Grant.
+   Subject to the terms and conditions of this License, Licensor grants you a
+   worldwide, non-exclusive, non-transferable, royalty-free copyright license
+   to:
+   (a) inspect, audit, copy, and compile the Software from source code;
+   (b) install and execute compiled binaries of the Software (`wsq.dylib`) for
+       Permitted Inference Use; and
+   (c) redistribute verbatim, unmodified copies of the Software (in source or
+       compiled form) solely for Permitted Inference Use, provided that you
+       retain this LICENSE file, PATENTS.md, THIRD_PARTY_NOTICES.txt, and all
+       copyright and patent notices intact.
 
-Third-party plugin kit interfaces used at build time remain under their respective
-open-source licenses; see THIRD_PARTY_NOTICES.txt.
+3. Narrow Inference-Only Patent Permission & Explicit Reservation of Patent Rights.
+   (a) Narrow Permission: Subject to your strict compliance with this License,
+       Licensor grants you a limited, non-exclusive, non-sublicensable,
+       non-transferable, royalty-free permission under Licensor's pending and
+       issued patent claims ONLY to the extent strictly necessary to compile
+       and execute unmodified copies of the Software for Permitted Inference Use
+       on WSQ Weights.
+   (b) EXPLICIT RESERVATION — NO ENCODER, QUANTIZER, OR COMPETING RIGHTS:
+       EXCEPT FOR THE NARROW INFERENCE-ONLY PERMISSION IN SECTION 3(a), NO
+       EXPRESS OR IMPLIED LICENSE TO ANY OF LICENSOR'S PATENT RIGHTS IS GRANTED
+       BY THIS LICENSE. Without limiting the foregoing, this License grants NO
+       right or patent license to:
+       (i)   design, implement, train, distribute, host, or commercially offer
+             any encoder, quantizer, weight packer, calibrator, format
+             converter, or compression tool targeting the WSQ format or
+             practicing any claims of Licensor's patent filings;
+       (ii)  port, translate, extract lookup tables or kernel algorithms from,
+             or create derivative works of the Software for use in any
+             competing quantization format, inference SDK, or commercial
+             software product without a separate written license from Licensor;
+             or
+       (iii) sublicense any patent rights to third parties.
+
+4. Defensive Patent Termination.
+   If you or any entity controlling, controlled by, or under common control with
+   you initiates, participates in, or assists any claim, counterclaim,
+   cross-claim, or administrative proceeding alleging patent infringement or
+   challenging the validity or enforceability of any patent or patent
+   application owned or licensed by Licensor, all copyright and patent
+   permissions granted to you under this License terminate automatically and
+   immediately as of the date such action is filed.
+
+5. No Trademark Rights.
+   This License does not grant permission to use the trade names, trademarks,
+   service marks, or product names of Licensor (including "WSQ" or
+   "thelogicalgate"), except as required for reasonable and customary use in
+   describing the origin of unmodified copies of the Software.
+
+6. Commercial Licensing.
+   Any use outside Permitted Inference Use — including WSQ encoding/quantization
+   tooling, OEM/enterprise distribution, custom backend ports (CUDA, ROCm,
+   Vulkan, NPU), or commercial licensing — requires a separate written license
+   agreement from Licensor.
+
+7. Disclaimer of Warranty & Limitation of Liability.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. IN NO EVENT
+   SHALL LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+8. Third-Party Components.
+   Third-party plugin kit interfaces used at build time remain under their
+   respective open-source licenses; see THIRD_PARTY_NOTICES.txt.

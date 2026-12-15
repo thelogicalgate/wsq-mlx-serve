@@ -1,7 +1,7 @@
 Third-Party Software Notices
 
-This binary plugin compiles against the MLX-Serve Plugin Kit interface headers
-(v26.12.2):
+This plugin compiles against the MLX-Serve Plugin Kit interface headers
+(v26.12.2 / v26.12.4+):
 
   mlx-serve
   Copyright (c) 2026 David Dalcu
